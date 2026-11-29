@@ -27,7 +27,7 @@ The UI examples use SauceDemo. The API example uses JSONPlaceholder, and the ifr
 - `CustomWorld` holds scenario-scoped browser, context, page, page manager, API context, API manager, and last API response references.
 - Cucumber hooks launch a browser lazily once per worker when the first browser-backed scenario runs. Scenarios tagged `@api` get a fresh API request context and browser context/page, supporting hybrid UI/API tests. Scenarios tagged `@api-only` get an API context but no browser; scenarios without either API tag do not create an API context.
 - Each UI context starts Playwright tracing. On failure, the hooks save a trace and screenshot, retain and attach the video, and attach the last API response body when available. Artifact names include feature, scenario, and attempt identities to avoid collisions. Artifact errors are reported after scenario resources have been closed.
-- Cucumber's step/hook budget comes from `TIMEOUT` (60,000 ms fallback). UI actions, navigation, and assertions share `UI_TIMEOUT` (5,000 ms fallback), which must be lower than `TIMEOUT`; per-call overrides are available and should remain within the step budget. API requests use `API_TIMEOUT` (15,000 ms fallback).
+- Cucumber's step/hook budget comes from `TIMEOUT` (60,000 ms fallback). UI actions, navigation, and assertions share `UI_TIMEOUT` (15,000 ms fallback), which must be lower than `TIMEOUT`; per-call overrides are available and should remain within the step budget. API requests use `API_TIMEOUT` (15,000 ms fallback).
 
 ### UI page layer
 
@@ -61,7 +61,7 @@ The currently checked-in `env/.env.*` files are tracked by Git. The `.gitignore`
 | `DEVICE` | Playwright device profile | Unset; scripts provide `iPhone 15 Pro` or `Pixel 7` for mobile runs |
 | `PARALLEL` | Cucumber worker count | `4`; integer of at least 1 |
 | `RETRY` | Maximum Cucumber retries | `2`; integer of at least 0 |
-| `UI_TIMEOUT` | Default timeout for UI actions, navigation, and assertions in milliseconds | `5000`; positive integer less than `TIMEOUT` |
+| `UI_TIMEOUT` | Default timeout for UI actions, navigation, and assertions in milliseconds | `15000`; positive integer less than `TIMEOUT` |
 | `TIMEOUT` | Maximum duration for a Cucumber step or hook in milliseconds | `60000`; positive integer greater than `UI_TIMEOUT` |
 | `SLOW_MO` | Browser action delay in milliseconds | `0`; non-negative number |
 
@@ -224,5 +224,7 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `tests/retry-metrics.test.ts` | Verifies retry-rate and retry-attempt calculations |
 | `tests/config-validation.test.ts` | Verifies invalid browser, boolean, and timeout settings fail at load time |
 | `tests/teardown-actions.test.ts` | Verifies teardown continues closing resources after an artifact failure |
+| `tests/cucumber-report-verifier.test.ts` | Verifies Cucumber JSON reports reject failed, skipped, or incomplete scenarios |
+| `tests/user-api-contract.test.ts` | Verifies user request and response payloads against Zod contracts |
 
 `reports/` is generated at runtime and ignored by Git. `node_modules/` is installed from the package manifests and is not part of the framework source. Run `npm run lint`, `npm run format:check`, and `npm run test:unit` before submitting changes.

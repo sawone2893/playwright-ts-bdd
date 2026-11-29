@@ -64,7 +64,7 @@ The currently checked-in `env/.env.*` files are tracked by Git. The `.gitignore`
 | `TIMEOUT` | Cucumber step timeout in milliseconds | `60000`; positive integer |
 | `SLOW_MO` | Browser action delay in milliseconds | `0`; non-negative number |
 
-Invalid environment/browser names, boolean values, and numeric values fail during configuration loading. Video recording and tracing default to disabled for faster local runs; set `RECORD_VIDEO=true` and/or `ENABLE_TRACING=true` to enable them. CI explicitly enables both to retain failure artifacts. An unrecognized `DEVICE` currently falls back to the desktop context rather than failing validation.
+Invalid environment/browser names, boolean values, and numeric values fail during configuration loading. CI (`CI=true`) also requires the selected `env/.env.<ENV>` file to exist and rejects an unrecognized `DEVICE` profile. Device profiles are validated when browser context options are created in all environments; an invalid profile never silently falls back to desktop. Video recording and tracing default to disabled for faster local runs; set `RECORD_VIDEO=true` and/or `ENABLE_TRACING=true` to enable them. CI explicitly enables both to retain failure artifacts.
 
 `cucumber.mjs` imports `config.ts` for the default worker and retry counts, while retaining Cucumber-specific imports, formatters, and retry filter. The `single` Cucumber profile is a debug-only override (one worker, zero retries, summary output) used by the VS Code launch configurations.
 

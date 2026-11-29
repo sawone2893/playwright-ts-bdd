@@ -153,7 +153,6 @@ After(async function (this: CustomWorld, scenario) {
         });
       }
     }
-
   } finally {
     await attempt('close scenario page', async () => {
       if (activePage && !activePage.isClosed()) {

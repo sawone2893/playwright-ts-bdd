@@ -34,13 +34,7 @@ export interface CucumberVerificationResult {
   issues: CucumberVerificationIssue[];
 }
 
-const unsuccessfulStatuses = new Set([
-  'failed',
-  'undefined',
-  'pending',
-  'ambiguous',
-  'skipped',
-]);
+const unsuccessfulStatuses = new Set(['failed', 'undefined', 'pending', 'ambiguous', 'skipped']);
 
 export function verifyCucumberReport(
   report: CucumberFeature[],
@@ -50,7 +44,8 @@ export function verifyCucumberReport(
     throw new Error('Minimum scenario count must be a positive integer.');
   }
 
-  const scenarios = report.flatMap((feature) => feature.elements ?? [])
+  const scenarios = report
+    .flatMap((feature) => feature.elements ?? [])
     .filter((element) => element.type === 'scenario');
   const issues: CucumberVerificationIssue[] = [];
 

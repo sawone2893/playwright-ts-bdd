@@ -11,9 +11,7 @@ if (!fs.existsSync(reportPath)) {
   throw new Error(`Cucumber JSON report was not found: ${reportPath}`);
 }
 
-const report = JSON.parse(
-  fs.readFileSync(reportPath, 'utf8'),
-) as CucumberFeature[];
+const report = JSON.parse(fs.readFileSync(reportPath, 'utf8')) as CucumberFeature[];
 
 const minimumScenarioCount = 1;
 const verification = verifyCucumberReport(report, minimumScenarioCount);

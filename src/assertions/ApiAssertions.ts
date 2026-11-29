@@ -1,6 +1,24 @@
 import { type APIResponse, expect } from '@playwright/test';
+import type { ZodType } from 'zod';
 
 export class ApiAssertions {
+  static async toMatchSchema<T>(
+    response: APIResponse,
+    schema: ZodType<T>,
+    contractName: string,
+  ): Promise<T> {
+    const body = await response.json();
+    const result = schema.safeParse(body);
+
+    if (!result.success) {
+      throw new Error(
+        `Response does not match ${contractName} contract:\n${JSON.stringify(result.error.issues, null, 2)}\nBody:\n${JSON.stringify(body, null, 2)}`,
+      );
+    }
+
+    return result.data;
+  }
+
   /**
    * Verifies exact HTTP status code and prints the response body on failure.
    */

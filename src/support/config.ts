@@ -137,6 +137,15 @@ const getNonNegativeNumber = (name: string, fallback: number): number => {
   return parsed;
 };
 
+const cucumberTimeout = getInteger('TIMEOUT', 60000, 1);
+const uiTimeout = getInteger('UI_TIMEOUT', 5000, 1);
+
+if (uiTimeout >= cucumberTimeout) {
+  throw new Error(
+    `Invalid configuration: UI_TIMEOUT must be less than TIMEOUT; received ${uiTimeout} and ${cucumberTimeout}.`,
+  );
+}
+
 export interface AppConfig {
   env: Environment;
   baseUrl: string;
@@ -149,7 +158,8 @@ export interface AppConfig {
   device?: string;
   parallelWorkers: number;
   retryCount: number;
-  defaultTimeout: number;
+  cucumberTimeout: number;
+  uiTimeout: number;
   slowMo: number;
 }
 
@@ -165,6 +175,7 @@ export const config: AppConfig = {
   device,
   parallelWorkers: getInteger('PARALLEL', 4, 1),
   retryCount: getInteger('RETRY', 2, 0),
-  defaultTimeout: getInteger('TIMEOUT', 60000, 1),
+  cucumberTimeout,
+  uiTimeout,
   slowMo: getNonNegativeNumber('SLOW_MO', 0),
 };

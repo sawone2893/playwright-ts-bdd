@@ -1,5 +1,6 @@
 import type { BrowserContext, FrameLocator, Locator, Page } from '@playwright/test';
 import { UiAssertions } from '../assertions/UiAssertions';
+import { config } from '../support/config';
 import type { PageHolder } from '../support/page-holder';
 
 export interface ActionOptions {
@@ -37,9 +38,12 @@ export abstract class BasePage {
    * updates the shared holder, and brings the new tab to the front.
    */
   async openAndSwitchToNewWindow(triggerAction: () => Promise<void>): Promise<Page> {
-    const [newPage] = await Promise.all([this.context.waitForEvent('page'), triggerAction()]);
+    const [newPage] = await Promise.all([
+      this.context.waitForEvent('page', { timeout: config.uiTimeout }),
+      triggerAction(),
+    ]);
 
-    await newPage.waitForLoadState('domcontentloaded');
+    await newPage.waitForLoadState('domcontentloaded', { timeout: config.uiTimeout });
     this.holder.current = newPage;
     await newPage.bringToFront();
     return newPage;
@@ -111,7 +115,7 @@ export abstract class BasePage {
   // --- Navigation & Window Management ---
 
   async goto(url: string): Promise<void> {
-    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
   }
 
   async getPageTitle(): Promise<string> {
@@ -123,7 +127,7 @@ export abstract class BasePage {
   }
 
   async reload(): Promise<void> {
-    await this.page.reload({ waitUntil: 'domcontentloaded' });
+    await this.page.reload({ waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
   }
 
   async bringToFront(): Promise<void> {
@@ -139,8 +143,11 @@ export abstract class BasePage {
    * waits for the new page to be created, and returns the new Page instance.
    */
   async openNewWindow(triggerAction: () => Promise<void>): Promise<Page> {
-    const [newPage] = await Promise.all([this.context.waitForEvent('page'), triggerAction()]);
-    await newPage.waitForLoadState('domcontentloaded');
+    const [newPage] = await Promise.all([
+      this.context.waitForEvent('page', { timeout: config.uiTimeout }),
+      triggerAction(),
+    ]);
+    await newPage.waitForLoadState('domcontentloaded', { timeout: config.uiTimeout });
     return newPage;
   }
 
@@ -211,10 +218,9 @@ export abstract class BasePage {
     options?: ActionOptions & { delay?: number },
   ): Promise<void> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
-    await element.fill('', { timeout: options?.timeout });
 
     if (options?.delay && options.delay > 0) {
+      await element.fill('', { timeout: options?.timeout });
       await element.pressSequentially(text, {
         delay: options.delay,
         timeout: options?.timeout,
@@ -235,7 +241,6 @@ export abstract class BasePage {
 
   async click(selector: string | Locator, options?: ActionOptions): Promise<void> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
     await element.click({ timeout: options?.timeout });
   }
 
@@ -257,7 +262,6 @@ export abstract class BasePage {
     options?: ActionOptions,
   ): Promise<string[]> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
     return await element.selectOption({ value }, { timeout: options?.timeout });
   }
 
@@ -267,25 +271,21 @@ export abstract class BasePage {
     options?: ActionOptions,
   ): Promise<string[]> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
     return await element.selectOption({ label }, { timeout: options?.timeout });
   }
 
   async check(selector: string | Locator, options?: ActionOptions): Promise<void> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
     await element.check({ timeout: options?.timeout });
   }
 
   async uncheck(selector: string | Locator, options?: ActionOptions): Promise<void> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
     await element.uncheck({ timeout: options?.timeout });
   }
 
   async hover(selector: string | Locator, options?: ActionOptions): Promise<void> {
     const element = this.getLocator(selector, options);
-    await element.waitFor({ state: 'visible', timeout: options?.timeout });
     await element.hover({ timeout: options?.timeout });
   }
 
@@ -293,7 +293,7 @@ export abstract class BasePage {
 
   async expectToBeVisible(
     selector: string | Locator,
-    timeout = 5000,
+    timeout = config.uiTimeout,
     options?: ActionOptions,
   ): Promise<void> {
     await UiAssertions.toBeVisible(this.getLocator(selector, options), timeout);
@@ -301,7 +301,7 @@ export abstract class BasePage {
 
   async expectToBeHidden(
     selector: string | Locator,
-    timeout = 5000,
+    timeout = config.uiTimeout,
     options?: ActionOptions,
   ): Promise<void> {
     await UiAssertions.toBeHidden(this.getLocator(selector, options), timeout);
@@ -310,7 +310,7 @@ export abstract class BasePage {
   async expectToHaveText(
     selector: string | Locator,
     expectedText: string,
-    timeout = 5000,
+    timeout = config.uiTimeout,
     options?: ActionOptions,
   ): Promise<void> {
     await UiAssertions.toHaveText(this.getLocator(selector, options), expectedText, timeout);
@@ -319,7 +319,7 @@ export abstract class BasePage {
   async expectToContainText(
     selector: string | Locator,
     expectedSubstring: string,
-    timeout = 5000,
+    timeout = config.uiTimeout,
     options?: ActionOptions,
   ): Promise<void> {
     await UiAssertions.toContainText(
@@ -334,7 +334,7 @@ export abstract class BasePage {
   async waitForElementState(
     selector: string | Locator,
     state: 'attached' | 'detached' | 'visible' | 'hidden',
-    timeout = 10000,
+    timeout = config.uiTimeout,
     options?: ActionOptions,
   ): Promise<void> {
     const element = this.getLocator(selector, options);
@@ -342,6 +342,6 @@ export abstract class BasePage {
   }
 
   async waitForPageNetworkIdle(): Promise<void> {
-    await this.page.waitForLoadState('networkidle');
+    await this.page.waitForLoadState('networkidle', { timeout: config.uiTimeout });
   }
 }

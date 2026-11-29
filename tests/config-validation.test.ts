@@ -46,6 +46,20 @@ test('configuration rejects a non-positive API timeout', () => {
   assert.match(result.stderr, /API_TIMEOUT must be a whole number/);
 });
 
+test('configuration rejects a non-positive UI timeout', () => {
+  const result = loadConfig({ UI_TIMEOUT: '0' });
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /UI_TIMEOUT must be a whole number/);
+});
+
+test('configuration requires the UI timeout to be less than the Cucumber timeout', () => {
+  const result = loadConfig({ TIMEOUT: '5000', UI_TIMEOUT: '5000' });
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /UI_TIMEOUT must be less than TIMEOUT/);
+});
+
 test('CI configuration rejects an unknown Playwright device profile', () => {
   const result = loadConfig({ CI: 'true', DEVICE: 'iphone-typo' });
 

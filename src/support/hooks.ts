@@ -12,7 +12,7 @@ import { recordRetry } from './retry-metrics';
 import { getScenarioResources } from './scenario-resources';
 import { runTeardownActions } from './teardown-actions';
 
-setDefaultTimeout(config.defaultTimeout);
+setDefaultTimeout(config.cucumberTimeout);
 
 let browser: Browser | undefined;
 
@@ -48,6 +48,8 @@ Before(async function (this: CustomWorld, scenario) {
   this.browser = browser;
   const contextOptions = BrowserFactory.getContextOptions();
   this.context = await browser.newContext(contextOptions);
+  this.context.setDefaultTimeout(config.uiTimeout);
+  this.context.setDefaultNavigationTimeout(config.uiTimeout);
 
   // Start Playwright tracing for this scenario's context when enabled
   if (config.enableTracing) {

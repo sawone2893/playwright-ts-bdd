@@ -40,3 +40,10 @@ test('video recording follows the configured setting', () => {
 
   assert.equal('recordVideo' in contextOptions, config.recordVideo);
 });
+
+test('context options reject an unknown device instead of using desktop defaults', () => {
+  assert.throws(
+    () => BrowserFactory.getContextOptions('iphone-typo'),
+    /DEVICE must be a Playwright device profile/,
+  );
+});

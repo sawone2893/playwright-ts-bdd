@@ -30,7 +30,7 @@ export class BrowserFactory {
   }
 
   static getContextOptions(deviceName?: string): BrowserContextOptions {
-    const targetDevice = deviceName || config.device;
+    const targetDevice = deviceName ?? config.device;
 
     const videoConfig = config.recordVideo
       ? {
@@ -41,7 +41,13 @@ export class BrowserFactory {
         }
       : {};
 
-    if (targetDevice && devices[targetDevice]) {
+    if (targetDevice !== undefined) {
+      if (!Object.hasOwn(devices, targetDevice)) {
+        throw new Error(
+          `Invalid configuration: DEVICE must be a Playwright device profile; received "${targetDevice}".`,
+        );
+      }
+
       return {
         ...devices[targetDevice],
         ...videoConfig,

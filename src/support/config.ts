@@ -1,6 +1,7 @@
 import * as dotenv from 'dotenv';
 import * as fs from 'fs';
 import * as path from 'path';
+import { devices } from '@playwright/test';
 
 const environments = ['dev', 'qa', 'staging', 'prod', 'local'] as const;
 const browsers = ['chromium', 'firefox', 'webkit'] as const;
@@ -27,12 +28,17 @@ const parseEnum = <T extends string>(
 };
 
 const activeEnv = parseEnum('ENV', process.env.ENV, environments, 'qa');
+const isCi = process.env.CI?.trim().toLowerCase() === 'true';
 const envDirPath = path.resolve(process.cwd(), 'env');
 const baseEnvPath = path.resolve(envDirPath, '.env');
 const targetEnvPath = path.resolve(envDirPath, `.env.${activeEnv}`);
 
 const readEnvFile = (filePath: string): Record<string, string> =>
   fs.existsSync(filePath) ? dotenv.parse(fs.readFileSync(filePath)) : {};
+
+if (isCi && !fs.existsSync(targetEnvPath)) {
+  throw new Error(`[Config] CI requires the selected environment file to exist: ${targetEnvPath}.`);
+}
 
 if (!fs.existsSync(targetEnvPath)) {
   console.warn(
@@ -77,6 +83,13 @@ const getOptionalString = (name: string): string | undefined => {
 
   return trimmed;
 };
+
+const device = getOptionalString('DEVICE');
+if (isCi && device && !Object.hasOwn(devices, device)) {
+  throw new Error(
+    `[Config] Invalid configuration: DEVICE must be a Playwright device profile; received "${device}".`,
+  );
+}
 
 const getBoolean = (name: string, fallback: boolean): boolean => {
   const value = values[name];
@@ -149,7 +162,7 @@ export const config: AppConfig = {
   headless: getBoolean('HEADLESS', true),
   recordVideo: getBoolean('RECORD_VIDEO', false),
   enableTracing: getBoolean('ENABLE_TRACING', false),
-  device: getOptionalString('DEVICE'),
+  device,
   parallelWorkers: getInteger('PARALLEL', 4, 1),
   retryCount: getInteger('RETRY', 2, 0),
   defaultTimeout: getInteger('TIMEOUT', 60000, 1),

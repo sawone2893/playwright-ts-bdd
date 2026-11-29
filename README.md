@@ -11,7 +11,7 @@ An end-to-end automation framework using Playwright, TypeScript, and Cucumber. T
 | API | Read a JSONPlaceholder user and submit a user-creation request |
 | Browser capabilities | Edit a single iframe, inspect nested frames, and switch between a parent tab and popup |
 
-The UI examples use SauceDemo. The API example uses JSONPlaceholder, and the iframe/window examples use `the-internet.herokuapp.com`. These are public demo services; a run needs network access and their availability is outside this repository's control. The `@visual` tag currently marks a login-form visibility scenario; it does not perform screenshot-based visual comparison.
+The UI examples use SauceDemo. The API example uses JSONPlaceholder, and the iframe/window examples use `the-internet.herokuapp.com`. These are public demo services; a run needs network access and their availability is outside this repository's control. The `@visual` tag is not used by the framework: screenshot comparison is disabled until a page owner approves and maintains named baseline images.
 
 ## Architecture and conventions
 
@@ -19,7 +19,7 @@ The UI examples use SauceDemo. The API example uses JSONPlaceholder, and the ifr
 
 - Feature specifications live under `features/`; their step implementations are grouped by area under `src/steps/`.
 - Scenarios use behavior-focused Given/When/Then steps. The login feature uses a Scenario Outline for credential variations, and checkout uses data tables for products, shipping information, and expected order items.
-- Current tags are `@api`, `@api-only`, `@auth`, `@checkout`, `@e2e`, `@iframe`, `@negative`, `@positive`, `@regression`, `@smoke`, `@ui`, `@visual`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
+- Current tags are `@api`, `@api-only`, `@auth`, `@checkout`, `@e2e`, `@iframe`, `@negative`, `@positive`, `@regression`, `@smoke`, `@ui`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
 - Retries are limited to scenarios explicitly tagged `@flaky`; non-flaky scenarios are never retried. Failed attempts scheduled for retry are recorded in a run-specific `reports/cucumber-retries-<run-id>.jsonl` file. CI reports the retry rate and fails the run if any scenario needed a retry, so a retry-pass is not treated as clean.
 
 ### Scenario state and lifecycle
@@ -98,6 +98,7 @@ npm exec -- tsc --noEmit
 | `npm exec -- tsc --noEmit` | Type-check the project without emitting build output |
 | `npm run test:unit` | Run focused unit tests, including configuration validation and teardown behavior |
 | `npm run report:retries` | Report the retry rate for the `CUCUMBER_RUN_ID` run; exits unsuccessfully if any retry occurred |
+| `npm run verify:cucumber-report` | Verify the Cucumber JSON report contains scenarios and no failed, skipped, or incomplete hook/step results |
 | `npm run test:chrome:parallel` | Run Chromium scenarios using the configured worker/retry settings |
 | `npm run test:firefox:parallel` | Run Firefox scenarios using the configured worker/retry settings |
 | `npm run test:webkit:parallel` | Run WebKit scenarios using the configured worker/retry settings |

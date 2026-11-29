@@ -153,15 +153,6 @@ After(async function (this: CustomWorld, scenario) {
         });
       }
     }
-
-    if (config.recordVideo && activePage) {
-      await attempt('resolve scenario video path', async () => {
-        const video = activePage.video();
-        if (video) {
-          videoPath = await video.path();
-        }
-      });
-    }
   } finally {
     await attempt('close scenario page', async () => {
       if (activePage && !activePage.isClosed()) {
@@ -176,6 +167,15 @@ After(async function (this: CustomWorld, scenario) {
     await attempt('dispose API request context', async () => {
       if (this.apiContext) {
         await this.apiContext.dispose();
+      }
+    });
+  }
+
+  if (config.recordVideo && activePage) {
+    await attempt('resolve scenario video path', async () => {
+      const video = activePage.video();
+      if (video) {
+        videoPath = await video.path();
       }
     });
   }

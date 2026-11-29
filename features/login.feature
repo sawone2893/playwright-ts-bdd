@@ -28,7 +28,7 @@ Feature: User Authentication & Login Scenarios
       | standard_user   |                  | Epic sadface: Password is required                          |
       |                 |                  | Epic sadface: Username is required                          |
 
-  @ui @visual
+  @ui
   Scenario: Verify all initial login form elements are visible
     Then the username field should be visible
     And the password field should be visible

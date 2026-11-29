@@ -1,5 +1,7 @@
 # Playwright TypeScript Cucumber Framework
 
+For a complete per-file responsibility map, see [Framework file documentation](./docs/framework-file-documentation.md).
+
 An end-to-end automation framework using Playwright, TypeScript, and Cucumber. The examples cover SauceDemo login and checkout, a JSONPlaceholder user API, and browser iframe/window handling on external demo sites.
 
 ## What is implemented

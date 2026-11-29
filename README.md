@@ -98,6 +98,7 @@ npm exec -- tsc --noEmit
 | `npm exec -- tsc --noEmit` | Type-check the project without emitting build output |
 | `npm run test:unit` | Run focused unit tests, including configuration validation and teardown behavior |
 | `npm run report:retries` | Report the retry rate for the `CUCUMBER_RUN_ID` run; exits unsuccessfully if any retry occurred |
+| `npm run verify:cucumber-report` | Verify the Cucumber JSON report contains scenarios and no failed, skipped, or incomplete hook/step results |
 | `npm run test:chrome:parallel` | Run Chromium scenarios using the configured worker/retry settings |
 | `npm run test:firefox:parallel` | Run Firefox scenarios using the configured worker/retry settings |
 | `npm run test:webkit:parallel` | Run WebKit scenarios using the configured worker/retry settings |

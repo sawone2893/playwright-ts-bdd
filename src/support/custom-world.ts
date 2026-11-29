@@ -26,6 +26,10 @@ export class CustomWorldImpl extends World implements CustomWorld {
   context?: BrowserContext;
   page?: Page;
   pageManager?: PageManager;
+  apiContext?: APIRequestContext;
+  apiManager?: ApiManager;
+  lastResponse?: APIResponse;
+
   constructor(options: IWorldOptions) {
     super(options);
   }

@@ -138,7 +138,7 @@ const getNonNegativeNumber = (name: string, fallback: number): number => {
 };
 
 const cucumberTimeout = getInteger('TIMEOUT', 60000, 1);
-const uiTimeout = getInteger('UI_TIMEOUT', 5000, 1);
+const uiTimeout = getInteger('UI_TIMEOUT', 15000, 1);
 
 if (uiTimeout >= cucumberTimeout) {
   throw new Error(

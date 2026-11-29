@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { runTeardownActions } from '../src/support/teardown-actions';
 
-test('teardown continues cleanup actions after an artifact action fails', async () => {
+test('teardown continues cleanup actions after trace attachment fails', async () => {
   const actionsRun: string[] = [];
   const errorLog = mock.method(console, 'error', () => undefined);
 
@@ -10,10 +10,10 @@ test('teardown continues cleanup actions after an artifact action fails', async 
   try {
     failures = await runTeardownActions([
       {
-        operation: 'capture screenshot',
+        operation: 'attach failure trace',
         run: async () => {
-          actionsRun.push('screenshot');
-          throw new Error('disk unavailable');
+          actionsRun.push('attach trace');
+          throw new Error('attachment unavailable');
         },
       },
       {
@@ -33,7 +33,7 @@ test('teardown continues cleanup actions after an artifact action fails', async 
     errorLog.mock.restore();
   }
 
-  assert.deepEqual(actionsRun, ['screenshot', 'page', 'context']);
+  assert.deepEqual(actionsRun, ['attach trace', 'page', 'context']);
   assert.equal(failures.length, 1);
-  assert.match(failures[0].message, /capture screenshot failed: disk unavailable/);
+  assert.match(failures[0].message, /attach failure trace failed: attachment unavailable/);
 });

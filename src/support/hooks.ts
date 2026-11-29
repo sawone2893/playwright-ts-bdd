@@ -127,18 +127,29 @@ After(async function (this: CustomWorld, scenario) {
     }
 
     if (context && config.enableTracing) {
-      await attempt(isFailed ? 'save failure trace' : 'stop trace', async () => {
-        if (isFailed) {
+      if (isFailed) {
+        let tracePath: string | undefined;
+        await attempt('save failure trace', async () => {
           const tracesDir = path.resolve('reports/traces');
           fs.mkdirSync(tracesDir, { recursive: true });
 
-          const tracePath = path.join(tracesDir, `${artifactName}.zip`);
-          await context.tracing.stop({ path: tracePath });
-          console.log(`Trace saved: ${tracePath}`);
-        } else {
-          await context.tracing.stop();
+          const outputPath = path.join(tracesDir, `${artifactName}.zip`);
+          await context.tracing.stop({ path: outputPath });
+          tracePath = outputPath;
+          console.log(`Trace saved: ${outputPath}`);
+        });
+
+        if (tracePath) {
+          const savedTracePath = tracePath;
+          await attempt('attach failure trace', async () => {
+            await this.attach(fs.readFileSync(savedTracePath), 'application/zip');
+          });
         }
-      });
+      } else {
+        await attempt('stop trace', async () => {
+          await context.tracing.stop();
+        });
+      }
     }
 
     if (config.recordVideo && activePage) {

@@ -328,6 +328,62 @@ export abstract class BasePage {
     await UiAssertions.toHaveText(this.getLocator(selector, options), expectedText, timeout);
   }
 
+  async expectToHaveValue(
+    selector: string | Locator,
+    expectedValue: string | RegExp,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveValue(this.getLocator(selector, options), expectedValue, timeout);
+  }
+
+  async expectToHaveValues(
+    selector: string | Locator,
+    expectedValues: string[],
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveValues(this.getLocator(selector, options), expectedValues, timeout);
+  }
+
+  async expectToBeChecked(
+    selector: string | Locator,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toBeChecked(this.getLocator(selector, options), timeout);
+  }
+
+  async expectToHaveJSProperty(
+    selector: string | Locator,
+    propertyName: string,
+    expectedValue: unknown,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveJSProperty(
+      this.getLocator(selector, options),
+      propertyName,
+      expectedValue,
+      timeout,
+    );
+  }
+
+  async expectToHaveAttribute(
+    selector: string | Locator,
+    attributeName: string,
+    expectedValue: string | RegExp,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveAttribute(
+      this.getLocator(selector, options),
+      attributeName,
+      expectedValue,
+      timeout,
+    );
+  }
+
   async expectToContainText(
     selector: string | Locator,
     expectedSubstring: string,

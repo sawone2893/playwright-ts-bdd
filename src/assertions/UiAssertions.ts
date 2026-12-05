@@ -45,6 +45,33 @@ export class UiAssertions {
     await expect(locator, message).toHaveValue(expectedValue, { timeout });
   }
 
+  static async toHaveValues(
+    locator: Locator,
+    expectedValues: string[],
+    timeout = config.uiTimeout,
+    message?: string,
+  ): Promise<void> {
+    await expect(locator, message).toHaveValues(expectedValues, { timeout });
+  }
+
+  static async toBeChecked(
+    locator: Locator,
+    timeout = config.uiTimeout,
+    message?: string,
+  ): Promise<void> {
+    await expect(locator, message).toBeChecked({ timeout });
+  }
+
+  static async toHaveJSProperty(
+    locator: Locator,
+    propertyName: string,
+    expectedValue: unknown,
+    timeout = config.uiTimeout,
+    message?: string,
+  ): Promise<void> {
+    await expect(locator, message).toHaveJSProperty(propertyName, expectedValue, { timeout });
+  }
+
   static async toBeEnabled(
     locator: Locator,
     timeout = config.uiTimeout,

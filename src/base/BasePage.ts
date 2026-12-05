@@ -274,6 +274,18 @@ export abstract class BasePage {
     return await element.selectOption({ label }, { timeout: options?.timeout });
   }
 
+  async selectDropdownByLabels(
+    selector: string | Locator,
+    labels: string[],
+    options?: ActionOptions,
+  ): Promise<string[]> {
+    const element = this.getLocator(selector, options);
+    return await element.selectOption(
+      labels.map((label) => ({ label })),
+      { timeout: options?.timeout },
+    );
+  }
+
   async check(selector: string | Locator, options?: ActionOptions): Promise<void> {
     const element = this.getLocator(selector, options);
     await element.check({ timeout: options?.timeout });

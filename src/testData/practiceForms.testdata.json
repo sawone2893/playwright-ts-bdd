@@ -1,0 +1,41 @@
+{
+  "validForm": {
+    "name": "Taylor Tester",
+    "email": "taylor@example.test",
+    "phone": "1234567890",
+    "address": "Automation practice address",
+    "gender": "female",
+    "weekdays": ["monday", "friday"],
+    "country": {
+      "label": "India",
+      "value": "india"
+    },
+    "colors": [
+      { "label": "Blue", "value": "blue" },
+      { "label": "White", "value": "white" }
+    ],
+    "animals": [
+      { "label": "Cat", "value": "cat" },
+      { "label": "Zebra", "value": "zebra" }
+    ],
+    "datepickerText": "12/05/2026",
+    "calendarDayToSelect": "1",
+    "dateRange": {
+      "start": "2026-12-01",
+      "end": "2026-12-05",
+      "expectedResult": "You selected a range of 4 days."
+    }
+  },
+  "negativeForm": {
+    "reversedDateRange": {
+      "start": "2026-12-10",
+      "end": "2026-12-01",
+      "expectedResult": "End date must be after start date."
+    },
+    "overlongName": "12345678901234567890"
+  },
+  "constraints": {
+    "expectedNameAfterMaxLength": "123456789012345",
+    "phoneMaxLength": "10"
+  }
+}

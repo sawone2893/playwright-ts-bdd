@@ -149,6 +149,7 @@ if (uiTimeout >= cucumberTimeout) {
 export interface AppConfig {
   env: Environment;
   baseUrl: string;
+  automationPracticeUrl: string;
   apiBaseUrl: string;
   apiTimeout: number;
   browser: BrowserType;
@@ -166,6 +167,10 @@ export interface AppConfig {
 export const config: AppConfig = {
   env: activeEnv,
   baseUrl: getString('BASE_URL', 'https://www.saucedemo.com'),
+  automationPracticeUrl: getString(
+    'AUTOMATION_PRACTICE_URL',
+    'https://testautomationpractice.blogspot.com/',
+  ),
   apiBaseUrl: getString('API_BASE_URL', 'https://jsonplaceholder.typicode.com'),
   apiTimeout: getInteger('API_TIMEOUT', 15000, 1),
   browser: parseEnum('BROWSER', values.BROWSER, browsers, 'chromium'),

@@ -1,6 +1,7 @@
 import type { BrowserContext, FrameLocator, Locator, Page } from '@playwright/test';
 import { UiAssertions } from '../assertions/UiAssertions';
 import { config } from '../support/config';
+import { navigateWithTransientRetry } from '../support/navigation-retry';
 import type { PageHolder } from '../support/page-holder';
 
 export interface ActionOptions {
@@ -115,23 +116,10 @@ export abstract class BasePage {
   // --- Navigation & Window Management ---
 
   async goto(url: string): Promise<void> {
-    let lastError: unknown;
-
-    // External practice pages can occasionally exceed one navigation timeout while
-    // still being reachable. Retry the navigation once before reporting the failure.
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
-        return;
-      } catch (error) {
-        lastError = error;
-        if (attempt === 2) {
-          throw error;
-        }
-      }
-    }
-
-    throw lastError;
+    await navigateWithTransientRetry(this.page, url, {
+      waitUntil: 'domcontentloaded',
+      timeout: config.uiTimeout,
+    });
   }
 
   async getPageTitle(): Promise<string> {

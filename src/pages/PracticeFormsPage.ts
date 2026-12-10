@@ -41,8 +41,14 @@ export class PracticeFormsPage extends BasePage {
     }
 
     await this.selectDropdownByLabel(this.countrySelect, data.country.label);
-    await this.selectDropdownByLabels(this.colorsSelect, data.colors.map(({ label }) => label));
-    await this.selectDropdownByLabels(this.animalsSelect, data.animals.map(({ label }) => label));
+    await this.selectDropdownByLabels(
+      this.colorsSelect,
+      data.colors.map(({ label }) => label),
+    );
+    await this.selectDropdownByLabels(
+      this.animalsSelect,
+      data.animals.map(({ label }) => label),
+    );
     await this.write(this.datepickerInput, data.datepickerText);
     await this.click(this.readonlyDateInput);
     await this.click(this.calendarDayLinksFor(data.calendarDayToSelect));
@@ -64,8 +70,14 @@ export class PracticeFormsPage extends BasePage {
     }
 
     await this.expectToHaveValue(this.countrySelect, data.country.value);
-    await this.expectToHaveValues(this.colorsSelect, data.colors.map(({ value }) => value));
-    await this.expectToHaveValues(this.animalsSelect, data.animals.map(({ value }) => value));
+    await this.expectToHaveValues(
+      this.colorsSelect,
+      data.colors.map(({ value }) => value),
+    );
+    await this.expectToHaveValues(
+      this.animalsSelect,
+      data.animals.map(({ value }) => value),
+    );
     await this.expectToHaveValue(this.datepickerInput, data.datepickerText);
     await this.expectToBeVisible(this.readonlyDateInput);
     await this.expectToHaveValue(this.rangeStartInput, data.dateRange.start);
@@ -75,9 +87,9 @@ export class PracticeFormsPage extends BasePage {
 
   async verifyNameRequiredWhenEmpty(): Promise<void> {
     await this.expectToHaveJSProperty(this.nameInput, 'required', true);
-    const isValid = await this.page.locator(this.nameInput).evaluate(
-      (element: HTMLInputElement) => element.validity.valid,
-    );
+    const isValid = await this.page
+      .locator(this.nameInput)
+      .evaluate((element: HTMLInputElement) => element.validity.valid);
     if (isValid) {
       throw new Error('Expected the empty required name field to be invalid.');
     }

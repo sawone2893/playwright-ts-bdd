@@ -10,14 +10,8 @@
       "label": "India",
       "value": "india"
     },
-    "colors": [
-      { "label": "Blue", "value": "blue" },
-      { "label": "White", "value": "white" }
-    ],
-    "animals": [
-      { "label": "Cat", "value": "cat" },
-      { "label": "Zebra", "value": "zebra" }
-    ],
+    "colors": [{ "label": "Blue", "value": "blue" }, { "label": "White", "value": "white" }],
+    "animals": [{ "label": "Cat", "value": "cat" }, { "label": "Zebra", "value": "zebra" }],
     "datepickerText": "12/05/2026",
     "calendarDayToSelect": "1",
     "dateRange": {

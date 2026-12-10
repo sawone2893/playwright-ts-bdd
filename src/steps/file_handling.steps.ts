@@ -13,34 +13,55 @@ When('the user selects the configured single file', async function (this: Custom
   await this.pageManager!.fileHandlingPage.uploadSingleFile();
 });
 
-Then('the single-file selection should match the configured test data', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.verifySingleFileSelection();
-});
+Then(
+  'the single-file selection should match the configured test data',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.verifySingleFileSelection();
+  },
+);
 
 When('the user selects the configured multiple files', async function (this: CustomWorld) {
   await this.pageManager!.fileHandlingPage.uploadMultipleFiles();
 });
 
-Then('the multiple-file selection should match the configured test data', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.verifyMultipleFileSelection();
-});
+Then(
+  'the multiple-file selection should match the configured test data',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.verifyMultipleFileSelection();
+  },
+);
 
-Then('both upload controls should be empty and expose the expected multiplicity', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.verifyUploadControlsStartEmpty();
-});
+Then(
+  'both upload controls should be empty and expose the expected multiplicity',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.verifyUploadControlsStartEmpty();
+  },
+);
 
-When('the user generates and downloads the configured text file', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.generateTextDownload();
-});
+When(
+  'the user generates and downloads the configured text file',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.generateTextDownload();
+  },
+);
 
-Then('the downloaded file should match the configured text filename', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.verifyDownloadedFile('text');
-});
+Then(
+  'the downloaded file should match the configured text filename',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.verifyDownloadedFile('text');
+  },
+);
 
-When('the user generates and downloads the configured PDF file', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.generatePdfDownload();
-});
+When(
+  'the user generates and downloads the configured PDF file',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.generatePdfDownload();
+  },
+);
 
-Then('the downloaded file should match the configured PDF filename', async function (this: CustomWorld) {
-  await this.pageManager!.fileHandlingPage.verifyDownloadedFile('pdf');
-});
+Then(
+  'the downloaded file should match the configured PDF filename',
+  async function (this: CustomWorld) {
+    await this.pageManager!.fileHandlingPage.verifyDownloadedFile('pdf');
+  },
+);

@@ -89,7 +89,9 @@ export class FileHandlingPage extends BasePage {
   async verifyDownloadedFile(kind: DownloadKind): Promise<void> {
     const expected = fileHandlingTestData.downloads[kind];
     expect(this.lastDownloadedFilename).toBe(expected.filename);
-    expect(this.lastDownloadedFilename).toMatch(new RegExp(`${expected.extension.replace('.', '\\.')}$`, 'i'));
+    expect(this.lastDownloadedFilename).toMatch(
+      new RegExp(`${expected.extension.replace('.', '\\.')}$`, 'i'),
+    );
   }
 
   private async generateAndDownload(
@@ -108,8 +110,10 @@ export class FileHandlingPage extends BasePage {
   }
 
   private async getSelectedFileNames(selector: string): Promise<string[]> {
-    return await this.page.locator(selector).evaluate((element: HTMLInputElement) =>
-      Array.from(element.files ?? [], (file) => file.name),
-    );
+    return await this.page
+      .locator(selector)
+      .evaluate((element: HTMLInputElement) =>
+        Array.from(element.files ?? [], (file) => file.name),
+      );
   }
 }

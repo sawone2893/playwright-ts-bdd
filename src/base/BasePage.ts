@@ -115,7 +115,23 @@ export abstract class BasePage {
   // --- Navigation & Window Management ---
 
   async goto(url: string): Promise<void> {
-    await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
+    let lastError: unknown;
+
+    // External practice pages can occasionally exceed one navigation timeout while
+    // still being reachable. Retry the navigation once before reporting the failure.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
+        return;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 2) {
+          throw error;
+        }
+      }
+    }
+
+    throw lastError;
   }
 
   async getPageTitle(): Promise<string> {
@@ -242,6 +258,15 @@ export abstract class BasePage {
   async click(selector: string | Locator, options?: ActionOptions): Promise<void> {
     const element = this.getLocator(selector, options);
     await element.click({ timeout: options?.timeout });
+  }
+
+  async setInputFiles(
+    selector: string | Locator,
+    files: Parameters<Locator['setInputFiles']>[0],
+    options?: ActionOptions,
+  ): Promise<void> {
+    const element = this.getLocator(selector, options);
+    await element.setInputFiles(files, { timeout: options?.timeout });
   }
 
   async getText(selector: string | Locator, options?: ActionOptions): Promise<string> {

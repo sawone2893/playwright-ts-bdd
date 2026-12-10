@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { PracticeFormsPage } from '../pages/PracticeFormsPage';
+import { FileHandlingPage } from '../pages/FileHandlingPage';
 import { IframeSandboxPage } from '../pages/IframeSandboxPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
@@ -15,6 +16,7 @@ export class PageManager {
   private _iframeSandboxPage?: IframeSandboxPage;
   private _windowsDemoPage?: WindowsDemoPage;
   private _practiceFormsPage?: PracticeFormsPage;
+  private _fileHandlingPage?: FileHandlingPage;
 
   constructor(initialPage: Page) {
     this.holder = { current: initialPage };
@@ -66,5 +68,12 @@ export class PageManager {
       this._practiceFormsPage = new PracticeFormsPage(this.holder);
     }
     return this._practiceFormsPage;
+  }
+
+  get fileHandlingPage(): FileHandlingPage {
+    if (!this._fileHandlingPage) {
+      this._fileHandlingPage = new FileHandlingPage(this.holder);
+    }
+    return this._fileHandlingPage;
   }
 }

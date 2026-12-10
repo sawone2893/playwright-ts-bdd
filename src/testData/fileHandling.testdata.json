@@ -1,0 +1,31 @@
+{
+  "singleUpload": {
+    "name": "single-upload-sample.txt",
+    "mimeType": "text/plain",
+    "content": "Single file upload test content"
+  },
+  "multipleUploads": [
+    {
+      "name": "first-upload-sample.txt",
+      "mimeType": "text/plain",
+      "content": "First file upload test content"
+    },
+    {
+      "name": "second-upload-sample.txt",
+      "mimeType": "text/plain",
+      "content": "Second file upload test content"
+    }
+  ],
+  "downloads": {
+    "text": {
+      "input": "Generated text file sample content",
+      "filename": "info.txt",
+      "extension": ".txt"
+    },
+    "pdf": {
+      "input": "Generated PDF file sample content",
+      "filename": "info.pdf",
+      "extension": ".pdf"
+    }
+  }
+}

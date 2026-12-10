@@ -115,7 +115,23 @@ export abstract class BasePage {
   // --- Navigation & Window Management ---
 
   async goto(url: string): Promise<void> {
-    await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
+    let lastError: unknown;
+
+    // External practice pages can occasionally exceed one navigation timeout while
+    // still being reachable. Retry the navigation once before reporting the failure.
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        await this.page.goto(url, { waitUntil: 'domcontentloaded', timeout: config.uiTimeout });
+        return;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 2) {
+          throw error;
+        }
+      }
+    }
+
+    throw lastError;
   }
 
   async getPageTitle(): Promise<string> {
@@ -244,6 +260,15 @@ export abstract class BasePage {
     await element.click({ timeout: options?.timeout });
   }
 
+  async setInputFiles(
+    selector: string | Locator,
+    files: Parameters<Locator['setInputFiles']>[0],
+    options?: ActionOptions,
+  ): Promise<void> {
+    const element = this.getLocator(selector, options);
+    await element.setInputFiles(files, { timeout: options?.timeout });
+  }
+
   async getText(selector: string | Locator, options?: ActionOptions): Promise<string> {
     const element = this.getLocator(selector, options);
     await element.waitFor({ state: 'visible', timeout: options?.timeout });
@@ -272,6 +297,18 @@ export abstract class BasePage {
   ): Promise<string[]> {
     const element = this.getLocator(selector, options);
     return await element.selectOption({ label }, { timeout: options?.timeout });
+  }
+
+  async selectDropdownByLabels(
+    selector: string | Locator,
+    labels: string[],
+    options?: ActionOptions,
+  ): Promise<string[]> {
+    const element = this.getLocator(selector, options);
+    return await element.selectOption(
+      labels.map((label) => ({ label })),
+      { timeout: options?.timeout },
+    );
   }
 
   async check(selector: string | Locator, options?: ActionOptions): Promise<void> {
@@ -314,6 +351,62 @@ export abstract class BasePage {
     options?: ActionOptions,
   ): Promise<void> {
     await UiAssertions.toHaveText(this.getLocator(selector, options), expectedText, timeout);
+  }
+
+  async expectToHaveValue(
+    selector: string | Locator,
+    expectedValue: string | RegExp,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveValue(this.getLocator(selector, options), expectedValue, timeout);
+  }
+
+  async expectToHaveValues(
+    selector: string | Locator,
+    expectedValues: string[],
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveValues(this.getLocator(selector, options), expectedValues, timeout);
+  }
+
+  async expectToBeChecked(
+    selector: string | Locator,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toBeChecked(this.getLocator(selector, options), timeout);
+  }
+
+  async expectToHaveJSProperty(
+    selector: string | Locator,
+    propertyName: string,
+    expectedValue: unknown,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveJSProperty(
+      this.getLocator(selector, options),
+      propertyName,
+      expectedValue,
+      timeout,
+    );
+  }
+
+  async expectToHaveAttribute(
+    selector: string | Locator,
+    attributeName: string,
+    expectedValue: string | RegExp,
+    timeout = config.uiTimeout,
+    options?: ActionOptions,
+  ): Promise<void> {
+    await UiAssertions.toHaveAttribute(
+      this.getLocator(selector, options),
+      attributeName,
+      expectedValue,
+      timeout,
+    );
   }
 
   async expectToContainText(

@@ -1,7 +1,7 @@
 import { Then, When } from '@cucumber/cucumber';
-import { ApiAssertions } from '../../assertions/ApiAssertions';
-import { CreateUserResponseSchema, UserResponseSchema } from '../../api/models/user.model';
-import type { CustomWorld } from '../../support/custom-world';
+import { ApiAssertions } from '../../../../src/assertions/ApiAssertions';
+import { CreateUserResponseSchema, UserResponseSchema } from '../../../../src/api/models/user.model';
+import type { CustomWorld } from '../../../../src/support/custom-world';
 
 When(
   'the client requests user details for ID {int}',

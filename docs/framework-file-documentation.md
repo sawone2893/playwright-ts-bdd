@@ -6,7 +6,7 @@ This guide explains the responsibility of every maintained source, feature, test
 
 1. `cucumber.mjs` loads the Cucumber profiles and imports all step and support TypeScript files.
 2. `src/support/hooks.ts` creates API/browser resources for the active scenario.
-3. Cucumber executes behavior from `features/**/*.feature` through `src/steps/**/*.ts`.
+3. Cucumber executes behavior from `tests/acceptance/features/**/*.feature` through `tests/acceptance/steps/**/*.ts`.
 4. Step definitions use `src/pageObjectFactory/PageManager.ts` and `src/api/ApiManager.ts` to reach page objects or API services.
 5. Page objects reuse `src/base/BasePage.ts`; API services reuse `src/api/core/BaseApiClient.ts`.
 6. Hooks collect screenshots, traces, videos, API response data, retry metrics, and close scenario resources.
@@ -44,21 +44,21 @@ Environment values are resolved with target environment-file values overriding t
 
 | File | Purpose |
 | --- | --- |
-| `features/login.feature` | Defines login success, invalid credentials, missing credentials, locked accounts, and login form visibility behavior. |
-| `features/checkout.feature` | Defines the SauceDemo multi-item cart, shipping, order summary, purchase, and confirmation flow. |
-| `features/api/user_api.feature` | Defines JSONPlaceholder user retrieval and user creation behavior. |
-| `features/iframe_demo.feature` | Defines single-iframe editing and nested-frame text verification behavior. |
-| `features/windows_demo.feature` | Defines opening a popup tab, switching to it, and returning to the parent tab. |
+| `tests/acceptance/features/login.feature` | Defines login success, invalid credentials, missing credentials, locked accounts, and login form visibility behavior. |
+| `tests/acceptance/features/checkout.feature` | Defines the SauceDemo multi-item cart, shipping, order summary, purchase, and confirmation flow. |
+| `tests/acceptance/features/api/user_api.feature` | Defines JSONPlaceholder user retrieval and user creation behavior. |
+| `tests/acceptance/features/iframe_demo.feature` | Defines single-iframe editing and nested-frame text verification behavior. |
+| `tests/acceptance/features/windows_demo.feature` | Defines opening a popup tab, switching to it, and returning to the parent tab. |
 
 ## Step definitions
 
 | File | Purpose |
 | --- | --- |
-| `src/steps/login.steps.ts` | Maps login Gherkin phrases to navigation, credential entry, and UI assertions. |
-| `src/steps/checkout.steps.ts` | Maps checkout phrases to page-object actions and order verification. |
-| `src/steps/api/user_api.steps.ts` | Maps API Gherkin phrases to user-service calls and API contract/status assertions. |
-| `src/steps/iframe_demo.steps.ts` | Maps iframe phrases to frame navigation, text entry, and nested-frame verification. |
-| `src/steps/windows_demo.steps.ts` | Maps tab/window phrases to popup opening, switching, closing, and parent-window verification. |
+| `tests/acceptance/steps/login.steps.ts` | Maps login Gherkin phrases to navigation, credential entry, and UI assertions. |
+| `tests/acceptance/steps/checkout.steps.ts` | Maps checkout phrases to page-object actions and order verification. |
+| `tests/acceptance/steps/api/user_api.steps.ts` | Maps API Gherkin phrases to user-service calls and API contract/status assertions. |
+| `tests/acceptance/steps/iframe_demo.steps.ts` | Maps iframe phrases to frame navigation, text entry, and nested-frame verification. |
+| `tests/acceptance/steps/windows_demo.steps.ts` | Maps tab/window phrases to popup opening, switching, closing, and parent-window verification. |
 
 Step definitions should remain thin: translate Gherkin inputs and delegate behavior to page objects or API services.
 
@@ -110,14 +110,14 @@ Step definitions should remain thin: translate Gherkin inputs and delegate behav
 
 | File | Purpose |
 | --- | --- |
-| `tests/browser-factory.test.ts` | Tests browser launch settings, Chromium launch arguments, video configuration, and invalid device handling. |
-| `tests/scenario-resources.test.ts` | Tests UI-only, hybrid UI/API, and API-only resource selection. |
-| `tests/artifact-naming.test.ts` | Tests feature isolation and separate attempt names for generated artifacts. |
-| `tests/retry-metrics.test.ts` | Tests retry-record paths, retry counts, scenario counts, and retry-rate calculation. |
-| `tests/config-validation.test.ts` | Tests invalid browser, boolean, timeout, device, and environment configuration failures. |
-| `tests/teardown-actions.test.ts` | Tests that independent teardown actions continue after failures and return aggregated errors. |
-| `tests/cucumber-report-verifier.test.ts` | Tests report rejection for skipped/failed hooks and insufficient scenario counts. |
-| `tests/user-api-contract.test.ts` | Tests Zod request and response contracts for valid and invalid user payloads. |
+| `tests/unit/browser-factory.test.ts` | Tests browser launch settings, Chromium launch arguments, video configuration, and invalid device handling. |
+| `tests/unit/scenario-resources.test.ts` | Tests UI-only, hybrid UI/API, and API-only resource selection. |
+| `tests/unit/artifact-naming.test.ts` | Tests feature isolation and separate attempt names for generated artifacts. |
+| `tests/unit/retry-metrics.test.ts` | Tests retry-record paths, retry counts, scenario counts, and retry-rate calculation. |
+| `tests/unit/config-validation.test.ts` | Tests invalid browser, boolean, timeout, device, and environment configuration failures. |
+| `tests/unit/teardown-actions.test.ts` | Tests that independent teardown actions continue after failures and return aggregated errors. |
+| `tests/unit/cucumber-report-verifier.test.ts` | Tests report rejection for skipped/failed hooks and insufficient scenario counts. |
+| `tests/unit/user-api-contract.test.ts` | Tests Zod request and response contracts for valid and invalid user payloads. |
 
 ## Runtime-generated directories
 
@@ -131,4 +131,4 @@ Step definitions should remain thin: translate Gherkin inputs and delegate behav
 | `reports/videos/` | Retained failure videos; passing-run videos are removed. |
 | `reports/html-report/` | Expanded HTML report generated from Cucumber JSON. |
 
-Generated `reports/` and `node_modules/` content should not be edited as source. Add source changes under `src/`, feature behavior under `features/`, unit coverage under `tests/`, and reusable maintenance scripts under `scripts/`.
+Generated `reports/` and `node_modules/` content should not be edited as source. Add source changes under `src/`, feature behavior under `tests/acceptance/features/`, unit coverage under `tests/unit/`, and reusable maintenance scripts under `scripts/`.

@@ -17,9 +17,31 @@ The UI examples use SauceDemo. The API example uses JSONPlaceholder, and the ifr
 
 ## Architecture and conventions
 
+The repository separates executable acceptance assets from unit coverage:
+
+```text
+tests/
+  acceptance/
+    features/       # Gherkin specifications, grouped by capability
+    steps/          # Cucumber glue, grouped to match feature domains
+  unit/             # Fast isolated framework tests
+src/
+  api/              # API client, services, models, and manager
+  assertions/       # Shared UI and API assertions
+  base/             # Reusable browser interaction foundation
+  pageObjectFactory/# Scenario page-object manager
+  pages/            # UI page objects
+  support/          # Configuration, world, hooks, and lifecycle utilities
+scripts/            # Report and maintenance commands
+env/                # Environment-specific settings
+reports/            # Generated reports and run artifacts
+```
+
+Keep feature files and their step definitions aligned by capability. Keep reusable mechanics in `src/`; keep test-specific behavior and specs under `tests/`.
+
 ### Gherkin and step definitions
 
-- Feature specifications live under `features/`; their step implementations are grouped by area under `src/steps/`.
+- Feature specifications live under `tests/acceptance/features/`; their step implementations are grouped by area under `tests/acceptance/steps/`.
 - Scenarios use behavior-focused Given/When/Then steps. The login feature uses a Scenario Outline for credential variations, and checkout uses data tables for products, shipping information, and expected order items.
 - Current tags are `@api`, `@api-only`, `@auth`, `@checkout`, `@e2e`, `@iframe`, `@negative`, `@positive`, `@regression`, `@smoke`, `@ui`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
 - Retries are limited to scenarios explicitly tagged `@flaky`; non-flaky scenarios are never retried. Failed attempts scheduled for retry are recorded in a run-specific `reports/cucumber-retries-<run-id>.jsonl` file. CI reports the retry rate and fails the run if any scenario needed a retry, so a retry-pass is not treated as clean.
@@ -117,8 +139,8 @@ npm exec -- tsc --noEmit
 | `npm run test:qa` | Run using the `qa` environment |
 | `npm run test:staging` | Run using the `staging` environment |
 | `npm run test:local` | Run using the `local` environment |
-| `npm run test:uifeature` | Run `features/iframe_demo.feature` only |
-| `npm run test:apifeature` | Run `features/api/user_api.feature` only |
+| `npm run test:uifeature` | Run `tests/acceptance/features/iframe_demo.feature` only |
+| `npm run test:apifeature` | Run `tests/acceptance/features/api/user_api.feature` only |
 | `npm run report` | Generate `reports/html-report/index.html` from the latest Cucumber JSON report |
 | `npm run test:report` | Run configured Chromium tests, then generate the expanded report if tests pass |
 | `npm run test-trace` | Open the named checkout trace at `reports/traces/Complete_end_to_end_checkout_with_multiple_items.zip` |
@@ -178,11 +200,11 @@ These files contain application settings only; do not put the `ENV` selector in 
 
 | File | Coverage | Step definitions |
 | --- | --- | --- |
-| `features/login.feature` | Login success, negative credential cases, and form visibility | `src/steps/login.steps.ts` |
-| `features/checkout.feature` | Multi-item purchase and checkout confirmation | `src/steps/checkout.steps.ts` |
-| `features/api/user_api.feature` | User lookup and user creation | `src/steps/api/user_api.steps.ts` |
-| `features/iframe_demo.feature` | Single and nested iframe behavior | `src/steps/iframe_demo.steps.ts` |
-| `features/windows_demo.feature` | Parent and popup tab handling | `src/steps/windows_demo.steps.ts` |
+| `tests/acceptance/features/login.feature` | Login success, negative credential cases, and form visibility | `tests/acceptance/steps/login.steps.ts` |
+| `tests/acceptance/features/checkout.feature` | Multi-item purchase and checkout confirmation | `tests/acceptance/steps/checkout.steps.ts` |
+| `tests/acceptance/features/api/user_api.feature` | User lookup and user creation | `tests/acceptance/steps/api/user_api.steps.ts` |
+| `tests/acceptance/features/iframe_demo.feature` | Single and nested iframe behavior | `tests/acceptance/steps/iframe_demo.steps.ts` |
+| `tests/acceptance/features/windows_demo.feature` | Parent and popup tab handling | `tests/acceptance/steps/windows_demo.steps.ts` |
 
 ### TypeScript implementation
 
@@ -210,23 +232,23 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/api/core/BaseApiClient.ts` | Shared API request methods, timeout handling, logging, and helpers |
 | `src/api/models/user.model.ts` | User request and response TypeScript interfaces |
 | `src/api/services/UserService.ts` | User API endpoints |
-| `src/steps/login.steps.ts` | Login Gherkin step bindings |
-| `src/steps/checkout.steps.ts` | Checkout Gherkin step bindings |
-| `src/steps/api/user_api.steps.ts` | API Gherkin step bindings |
-| `src/steps/iframe_demo.steps.ts` | Iframe Gherkin step bindings |
-| `src/steps/windows_demo.steps.ts` | Window/tab Gherkin step bindings |
+| `tests/acceptance/steps/login.steps.ts` | Login Gherkin step bindings |
+| `tests/acceptance/steps/checkout.steps.ts` | Checkout Gherkin step bindings |
+| `tests/acceptance/steps/api/user_api.steps.ts` | API Gherkin step bindings |
+| `tests/acceptance/steps/iframe_demo.steps.ts` | Iframe Gherkin step bindings |
+| `tests/acceptance/steps/windows_demo.steps.ts` | Window/tab Gherkin step bindings |
 
 ### Unit tests
 
 | File | Purpose |
 | --- | --- |
-| `tests/browser-factory.test.ts` | Verifies the launch options passed to Chromium, Firefox, and WebKit, plus the video-recording setting |
-| `tests/scenario-resources.test.ts` | Verifies UI, hybrid API/UI, and API-only resource selection |
-| `tests/artifact-naming.test.ts` | Verifies artifact names distinguish features and scenario attempts |
-| `tests/retry-metrics.test.ts` | Verifies retry-rate and retry-attempt calculations |
-| `tests/config-validation.test.ts` | Verifies invalid browser, boolean, and timeout settings fail at load time |
-| `tests/teardown-actions.test.ts` | Verifies teardown continues closing resources after an artifact failure |
-| `tests/cucumber-report-verifier.test.ts` | Verifies Cucumber JSON reports reject failed, skipped, or incomplete scenarios |
-| `tests/user-api-contract.test.ts` | Verifies user request and response payloads against Zod contracts |
+| `tests/unit/browser-factory.test.ts` | Verifies the launch options passed to Chromium, Firefox, and WebKit, plus the video-recording setting |
+| `tests/unit/scenario-resources.test.ts` | Verifies UI, hybrid API/UI, and API-only resource selection |
+| `tests/unit/artifact-naming.test.ts` | Verifies artifact names distinguish features and scenario attempts |
+| `tests/unit/retry-metrics.test.ts` | Verifies retry-rate and retry-attempt calculations |
+| `tests/unit/config-validation.test.ts` | Verifies invalid browser, boolean, and timeout settings fail at load time |
+| `tests/unit/teardown-actions.test.ts` | Verifies teardown continues closing resources after an artifact failure |
+| `tests/unit/cucumber-report-verifier.test.ts` | Verifies Cucumber JSON reports reject failed, skipped, or incomplete scenarios |
+| `tests/unit/user-api-contract.test.ts` | Verifies user request and response payloads against Zod contracts |
 
 `reports/` is generated at runtime and ignored by Git. `node_modules/` is installed from the package manifests and is not part of the framework source. Run `npm run lint`, `npm run format:check`, and `npm run test:unit` before submitting changes.

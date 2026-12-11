@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
-import { runTeardownActions } from '../src/support/teardown-actions';
+import { runTeardownActions } from '../../src/support/teardown-actions';
 
 test('teardown continues cleanup actions after trace attachment fails', async () => {
   const actionsRun: string[] = [];

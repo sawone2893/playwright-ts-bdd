@@ -1,5 +1,5 @@
 import { Given, Then, When } from '@cucumber/cucumber';
-import type { CustomWorld } from '../support/custom-world';
+import type { CustomWorld } from '../../../src/support/custom-world';
 
 Given('the user opens the practice upload controls', async function (this: CustomWorld) {
   await this.pageManager!.fileHandlingPage.navigateToUploadControls();

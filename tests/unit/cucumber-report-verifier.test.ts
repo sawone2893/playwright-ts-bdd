@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { verifyCucumberReport } from '../src/support/cucumber-report-verifier';
+import { verifyCucumberReport } from '../../src/support/cucumber-report-verifier';
 
 test('Cucumber report rejects skipped scenario steps', () => {
   const verification = verifyCucumberReport([

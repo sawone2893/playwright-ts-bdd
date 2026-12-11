@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getScenarioResources } from '../src/support/scenario-resources';
+import { getScenarioResources } from '../../src/support/scenario-resources';
 
 test('UI scenarios use a browser without creating an API context', () => {
   assert.deepEqual(getScenarioResources([]), { api: false, browser: true });

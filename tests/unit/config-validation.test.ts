@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const configModuleUrl = new URL('../src/support/config.ts', import.meta.url).href;
+const configModuleUrl = new URL('../../src/support/config.ts', import.meta.url).href;
 
 const loadConfig = (overrides: NodeJS.ProcessEnv, workingDirectory = process.cwd()) =>
   spawnSync(

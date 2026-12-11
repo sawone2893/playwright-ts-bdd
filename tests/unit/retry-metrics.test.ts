@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type RetryRecord, summarizeRetries } from '../src/support/retry-metrics';
+import { type RetryRecord, summarizeRetries } from '../../src/support/retry-metrics';
 
 const record = (pickleId: string, failedAttemptId: string): RetryRecord => ({
-  featureUri: 'features/login.feature',
+  featureUri: 'tests/acceptance/features/login.feature',
   scenarioName: 'Successful login',
   pickleId,
   failedAttemptId,

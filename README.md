@@ -124,7 +124,7 @@ npm exec -- tsc --noEmit
 | `npm run test-trace` | Open the named checkout trace at `reports/traces/Complete_end_to_end_checkout_with_multiple_items.zip` |
 | `npm run clean` | Delete screenshot, video, and trace artifact directories |
 
-Other browser, environment, and tag combinations can be selected with process environment variables or Cucumber CLI options. Only `npm test` automatically runs the `pretest` cleanup script; the other test scripts do not.
+Other browser, environment, and tag combinations can be selected with process environment variables or Cucumber CLI options. All Cucumber runner scripts automatically clean screenshots, videos, and traces before execution. The unit-test script does not clean those artifacts.
 
 ## Reports and CI
 

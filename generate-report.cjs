@@ -59,11 +59,9 @@ async function generateReport() {
       },
       customData: {
         title: 'Run Execution Details',
-        data: [
-          { label: 'Environment', value: activeEnv.toUpperCase() },
-          { label: 'Target Browser', value: browserName },
-          { label: 'Generated At', value: new Date().toLocaleString() },
-        ],
+        environment: activeEnv.toUpperCase(),
+        'Target Browser': browserName,
+        'Generated At': new Date().toLocaleString(),
       },
     });
 

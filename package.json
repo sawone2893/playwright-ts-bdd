@@ -5,7 +5,7 @@
   "description": "Automation Framework created using playwright with typescript and cucumber",
   "main": "index.js",
   "scripts": {
-    "clean": "node -e \"const fs = require('fs'); ['reports/screenshots', 'reports/videos', 'reports/traces'].forEach(dir => fs.rmSync(dir, { recursive: true, force: true }));\"",
+    "clean": "node -e \"const fs = require('fs'); ['reports/screenshots', 'reports/videos', 'reports/traces', 'reports/allure-results', 'reports/allure-report'].forEach(dir => fs.rmSync(dir, { recursive: true, force: true }));\"",
     "pretest": "npm run clean",
     "lint": "biome ci --formatter-enabled=false --assist-enabled=false src tests scripts cucumber.mjs generate-report.cjs",
     "format": "biome format src tests scripts cucumber.mjs generate-report.cjs package.json tsconfig.json biome.json --write",
@@ -52,7 +52,9 @@
     "test:apifeature": "npx cross-env tsx node_modules/@cucumber/cucumber/bin/cucumber.js tests/acceptance/features/api/user_api.feature",
     "test-trace": "npx playwright show-trace reports/traces/Complete_end_to_end_checkout_with_multiple_items.zip",
     "report": "node generate-report.cjs",
-    "test:report": "npm run test:chrome:parallel && npm run report"
+    "report:allure": "allure generate reports/allure-results --clean --output reports/allure-report",
+    "report:allure:open": "allure open reports/allure-report",
+    "test:report": "npm run test:chrome:parallel && npm run report && npm run report:allure"
   },
   "repository": {
     "type": "git",
@@ -70,6 +72,8 @@
     "@cucumber/cucumber": "^13.3.0",
     "@playwright/test": "^1.64.1",
     "@types/node": "^26.6.5",
+    "allure": "^3.34.1",
+    "allure-cucumberjs": "^3.16.0",
     "cross-env": "^10.1.0",
     "multiple-cucumber-html-reporter": "^4.5.0",
     "tsx": "^4.23.15",

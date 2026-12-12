@@ -1,6 +1,6 @@
 // tests/acceptance/steps/windows_demo.steps.ts
 import { Given, Then, When } from '@cucumber/cucumber';
-import type { CustomWorld } from '../../../src/support/custom-world';
+import type { CustomWorld } from '../../../../src/support/custom-world';
 
 Given('the user opens the windows test page', async function (this: CustomWorld) {
   await this.pageManager!.windowsDemoPage.navigate();

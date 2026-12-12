@@ -1,6 +1,6 @@
 import { type DataTable, Given, Then, When } from '@cucumber/cucumber';
-import type { ShippingInfo } from '../../../src/pages/CheckoutPage';
-import type { CustomWorld } from '../../../src/support/custom-world';
+import type { ShippingInfo } from '../../../../src/pages/CheckoutPage';
+import type { CustomWorld } from '../../../../src/support/custom-world';
 
 Given('the user logs in with standard credentials', async function (this: CustomWorld) {
   await this.pageManager!.loginPage.login('standard_user', 'secret_sauce');

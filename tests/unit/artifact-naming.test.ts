@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createArtifactName } from '../src/support/artifact-naming';
+import { createArtifactName } from '../../src/support/artifact-naming';
 
 test('artifact names distinguish same-named scenarios in different features', () => {
   const checkout = createArtifactName(
-    'features/checkout.feature',
+    'tests/acceptance/features/checkout.feature',
     'Complete purchase',
     'pickle-1',
     'attempt-1',
   );
   const account = createArtifactName(
-    'features/account.feature',
+    'tests/acceptance/features/account.feature',
     'Complete purchase',
     'pickle-2',
     'attempt-2',
@@ -22,13 +22,13 @@ test('artifact names distinguish same-named scenarios in different features', ()
 
 test('artifact names distinguish separate scenario attempts', () => {
   const firstAttempt = createArtifactName(
-    'features/login.feature',
+    'tests/acceptance/features/login.feature',
     'Successful login',
     'pickle-1',
     'attempt-1',
   );
   const retry = createArtifactName(
-    'features/login.feature',
+    'tests/acceptance/features/login.feature',
     'Successful login',
     'pickle-1',
     'attempt-2',

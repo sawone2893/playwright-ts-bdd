@@ -4,7 +4,7 @@ import {
   CreateUserRequestSchema,
   CreateUserResponseSchema,
   UserResponseSchema,
-} from '../src/api/models/user.model';
+} from '../../src/api/models/user.model';
 
 test('user response schema accepts the JSONPlaceholder user contract', () => {
   const result = UserResponseSchema.safeParse({

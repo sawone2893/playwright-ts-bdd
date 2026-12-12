@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { chromium, firefox, type LaunchOptions, webkit } from '@playwright/test';
-import { BrowserFactory } from '../src/support/browser-factory';
-import { type BrowserType, config } from '../src/support/config';
+import { BrowserFactory } from '../../src/support/browser-factory';
+import { type BrowserType, config } from '../../src/support/config';
 import {
   classifyTransientNavigationFailure,
   type NavigationRetryEvent,
   navigateWithTransientRetry,
-} from '../src/support/navigation-retry';
+} from '../../src/support/navigation-retry';
 
 const launchers = { chromium, firefox, webkit };
 const chromiumArgs = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'];

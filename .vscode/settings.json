@@ -1,9 +1,9 @@
 {
   "cucumber.features": [
-    "features/**/*.feature"
+    "tests/acceptance/features/**/*.feature"
   ],
   "cucumber.glue": [
-    "src/steps/**/*.ts",
+    "tests/acceptance/steps/**/*.ts",
     "src/support/**/*.ts"
   ],
   "cucumber.parameterTypes": [

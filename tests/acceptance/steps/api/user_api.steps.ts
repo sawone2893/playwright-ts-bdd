@@ -1,6 +1,9 @@
 import { Then, When } from '@cucumber/cucumber';
 import { ApiAssertions } from '../../../../src/assertions/ApiAssertions';
-import { CreateUserResponseSchema, UserResponseSchema } from '../../../../src/api/models/user.model';
+import {
+  CreateUserResponseSchema,
+  UserResponseSchema,
+} from '../../../../src/api/models/user.model';
 import type { CustomWorld } from '../../../../src/support/custom-world';
 
 When(

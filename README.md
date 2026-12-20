@@ -12,8 +12,10 @@ An end-to-end automation framework using Playwright, TypeScript, and Cucumber. T
 | UI checkout | Add products to cart, provide shipping details, verify the order, and confirm checkout |
 | API | Read a JSONPlaceholder user and submit a user-creation request |
 | Browser capabilities | Edit a single iframe, inspect nested frames, and switch between a parent tab and popup |
+| Practice forms | Complete valid form controls, validate required fields and date ranges, and verify input limits |
+| File handling | Upload a single or multiple in-memory files and generate text/PDF downloads |
 
-The UI examples use SauceDemo. The API example uses JSONPlaceholder, and the iframe/window examples use `the-internet.herokuapp.com`. These are public demo services; a run needs network access and their availability is outside this repository's control. The `@visual` tag is not used by the framework: screenshot comparison is disabled until a page owner approves and maintains named baseline images.
+The checkout and login examples use SauceDemo. The API example uses JSONPlaceholder. The practice-form and file-handling examples use `testautomationpractice.blogspot.com`. The iframe/window examples use `the-internet.herokuapp.com`. These are public demo services; a run needs network access and their availability is outside this repository's control. The `@visual` tag is not used by the framework: screenshot comparison is disabled until a page owner approves and maintains named baseline images.
 
 ## Architecture and conventions
 
@@ -32,6 +34,7 @@ src/
   pageObjectFactory/# Scenario page-object manager
   pages/            # UI page objects
   support/          # Configuration, world, hooks, and lifecycle utilities
+  testData/         # Typed JSON-backed form and file fixtures
 scripts/            # Report and maintenance commands
 env/                # Environment-specific settings
 reports/            # Generated reports and run artifacts
@@ -43,7 +46,7 @@ Keep feature files and their step definitions aligned by capability. Keep reusab
 
 - Feature specifications live under `tests/acceptance/features/`; their step implementations are grouped by area under `tests/acceptance/steps/`.
 - Scenarios use behavior-focused Given/When/Then steps. The login feature uses a Scenario Outline for credential variations, and checkout uses data tables for products, shipping information, and expected order items.
-- Current tags are `@api`, `@api-only`, `@auth`, `@checkout`, `@e2e`, `@iframe`, `@negative`, `@positive`, `@regression`, `@smoke`, `@ui`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
+- Current tags include `@api`, `@api-only`, `@auth`, `@checkout`, `@download`, `@e2e`, `@file-handling`, `@forms`, `@iframe`, `@negative`, `@positive`, `@practice`, `@regression`, `@smoke`, `@ui`, `@upload`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
 - Retries are limited to scenarios explicitly tagged `@flaky`; non-flaky scenarios are never retried. Failed attempts scheduled for retry are recorded in a run-specific `reports/cucumber-retries-<run-id>.jsonl` file. CI reports the retry rate and fails the run if any scenario needed a retry, so a retry-pass is not treated as clean.
 
 ### Scenario state and lifecycle
@@ -76,6 +79,7 @@ The currently checked-in `env/.env.*` files are tracked by Git. The `.gitignore`
 | --- | --- | --- |
 | `ENV` | Selects the environment file; read from the process only | `qa`; one of `dev`, `qa`, `staging`, `prod`, `local` |
 | `BASE_URL` | UI application base URL | `https://www.saucedemo.com` |
+| `AUTOMATION_PRACTICE_URL` | Practice forms and file-handling site base URL | `https://testautomationpractice.blogspot.com/` |
 | `API_BASE_URL` | API request base URL | `https://jsonplaceholder.typicode.com` |
 | `API_TIMEOUT` | API request timeout in milliseconds | `15000`; positive integer |
 | `BROWSER` | Browser engine | `chromium`; one of `chromium`, `firefox`, `webkit` |
@@ -139,7 +143,7 @@ npm exec -- tsc --noEmit
 | `npm run test:qa` | Run using the `qa` environment |
 | `npm run test:staging` | Run using the `staging` environment |
 | `npm run test:local` | Run using the `local` environment |
-| `npm run test:uifeature` | Run `tests/acceptance/features/iframe_demo.feature` only |
+| `npm run test:uifeature` | Run `tests/acceptance/features/ui/iframe_demo.feature` only |
 | `npm run test:apifeature` | Run `tests/acceptance/features/api/user_api.feature` only |
 | `npm run report` | Generate `reports/html-report/index.html` from the latest Cucumber JSON report |
 | `npm run report:allure` | Generate the Allure report at `reports/allure-report/index.html` from the latest run |
@@ -204,11 +208,13 @@ These files contain application settings only; do not put the `ENV` selector in 
 
 | File | Coverage | Step definitions |
 | --- | --- | --- |
-| `tests/acceptance/features/login.feature` | Login success, negative credential cases, and form visibility | `tests/acceptance/steps/login.steps.ts` |
-| `tests/acceptance/features/checkout.feature` | Multi-item purchase and checkout confirmation | `tests/acceptance/steps/checkout.steps.ts` |
+| `tests/acceptance/features/ui/login.feature` | Login success, negative credential cases, and form visibility | `tests/acceptance/steps/ui/login.steps.ts` |
+| `tests/acceptance/features/ui/checkout.feature` | Multi-item purchase and checkout confirmation | `tests/acceptance/steps/ui/checkout.steps.ts` |
 | `tests/acceptance/features/api/user_api.feature` | User lookup and user creation | `tests/acceptance/steps/api/user_api.steps.ts` |
-| `tests/acceptance/features/iframe_demo.feature` | Single and nested iframe behavior | `tests/acceptance/steps/iframe_demo.steps.ts` |
-| `tests/acceptance/features/windows_demo.feature` | Parent and popup tab handling | `tests/acceptance/steps/windows_demo.steps.ts` |
+| `tests/acceptance/features/ui/iframe_demo.feature` | Single and nested iframe behavior | `tests/acceptance/steps/ui/iframe_demo.steps.ts` |
+| `tests/acceptance/features/ui/windows_demo.feature` | Parent and popup tab handling | `tests/acceptance/steps/ui/windows_demo.steps.ts` |
+| `tests/acceptance/features/ui/practice_forms.feature` | Valid/negative practice forms, date ranges, and input limits | `tests/acceptance/steps/ui/practice_forms.steps.ts` |
+| `tests/acceptance/features/ui/file_handling.feature` | Single/multiple uploads and text/PDF downloads | `tests/acceptance/steps/ui/file_handling.steps.ts` |
 
 ### TypeScript implementation
 
@@ -220,9 +226,15 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/support/hooks.ts` | Browser/API setup and teardown, tracing, failure artifacts, and Cucumber timeout |
 | `src/support/artifact-naming.ts` | Creates feature-, scenario-, and attempt-specific artifact names |
 | `src/support/retry-metrics.ts` | Records retry-triggering failures and calculates retry rate |
+| `src/support/navigation-retry.ts` | Retries recognized transient network navigation failures once |
+| `src/support/scenario-artifacts.ts` | Captures screenshots/traces/API response text and manages recorded videos |
 | `src/support/scenario-resources.ts` | Resolves API and browser requirements from scenario tags |
 | `src/support/teardown-actions.ts` | Runs teardown operations independently and collects failures |
 | `src/support/page-holder.ts` | Mutable active-page reference shared by page objects |
+| `src/support/cucumber-report-verifier.ts` | Validates Cucumber JSON before CI accepts a run |
+| `src/testData/test-data-fixtures.ts` | Combines typed JSON fixtures for practice forms and file handling |
+| `src/testData/practiceForms.testdata.json` | Practice-form input values, date values, and validation expectations |
+| `src/testData/fileHandling.testdata.json` | In-memory upload payloads and generated download expectations |
 | `src/base/BasePage.ts` | Shared Playwright navigation, frame/window, action, wait, and assertion operations |
 | `src/pageObjectFactory/PageManager.ts` | Lazy access to the page objects |
 | `src/pages/LoginPage.ts` | Login navigation, login action, and login assertions |
@@ -230,17 +242,21 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/pages/CheckoutPage.ts` | Shipping details, order overview, and confirmation |
 | `src/pages/IframeSandboxPage.ts` | Single/nested iframe demo interactions |
 | `src/pages/WindowsDemoPage.ts` | Popup window demo interactions |
+| `src/pages/PracticeFormsPage.ts` | Form controls, date ranges, required-field checks, and length limits |
+| `src/pages/FileHandlingPage.ts` | Single/multiple in-memory uploads and text/PDF downloads |
 | `src/assertions/UiAssertions.ts` | Shared locator and page-level Playwright assertions |
 | `src/assertions/ApiAssertions.ts` | Shared HTTP status, header, JSON property, and array assertions |
 | `src/api/ApiManager.ts` | Lazy API service access |
 | `src/api/core/BaseApiClient.ts` | Shared API request methods, timeout handling, logging, and helpers |
 | `src/api/models/user.model.ts` | User request and response TypeScript interfaces |
 | `src/api/services/UserService.ts` | User API endpoints |
-| `tests/acceptance/steps/login.steps.ts` | Login Gherkin step bindings |
-| `tests/acceptance/steps/checkout.steps.ts` | Checkout Gherkin step bindings |
+| `tests/acceptance/steps/ui/login.steps.ts` | Login Gherkin step bindings |
+| `tests/acceptance/steps/ui/checkout.steps.ts` | Checkout Gherkin step bindings |
 | `tests/acceptance/steps/api/user_api.steps.ts` | API Gherkin step bindings |
-| `tests/acceptance/steps/iframe_demo.steps.ts` | Iframe Gherkin step bindings |
-| `tests/acceptance/steps/windows_demo.steps.ts` | Window/tab Gherkin step bindings |
+| `tests/acceptance/steps/ui/iframe_demo.steps.ts` | Iframe Gherkin step bindings |
+| `tests/acceptance/steps/ui/windows_demo.steps.ts` | Window/tab Gherkin step bindings |
+| `tests/acceptance/steps/ui/practice_forms.steps.ts` | Practice-form Gherkin step bindings |
+| `tests/acceptance/steps/ui/file_handling.steps.ts` | Upload/download Gherkin step bindings |
 
 ### Unit tests
 
@@ -249,6 +265,7 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `tests/unit/browser-factory.test.ts` | Verifies the launch options passed to Chromium, Firefox, and WebKit, plus the video-recording setting |
 | `tests/unit/scenario-resources.test.ts` | Verifies UI, hybrid API/UI, and API-only resource selection |
 | `tests/unit/artifact-naming.test.ts` | Verifies artifact names distinguish features and scenario attempts |
+| `tests/unit/scenario-artifacts.test.ts` | Verifies screenshot, trace, response, and passing/failing video behavior |
 | `tests/unit/retry-metrics.test.ts` | Verifies retry-rate and retry-attempt calculations |
 | `tests/unit/config-validation.test.ts` | Verifies invalid browser, boolean, and timeout settings fail at load time |
 | `tests/unit/teardown-actions.test.ts` | Verifies teardown continues closing resources after an artifact failure |

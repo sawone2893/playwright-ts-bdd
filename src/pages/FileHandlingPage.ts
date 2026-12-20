@@ -2,9 +2,9 @@ import { expect } from '@playwright/test';
 import { BasePage } from '../base/BasePage';
 import { config } from '../support/config';
 import type { PageHolder } from '../support/page-holder';
-import fileHandlingTestData from '../testData/fileHandling.testdata.json';
+import type { FileHandlingTestData } from '../testData/test-data-fixtures';
 
-type DownloadKind = keyof typeof fileHandlingTestData.downloads;
+export type DownloadKind = keyof FileHandlingTestData['downloads'];
 
 /** Page object for upload controls and generated text/PDF downloads. */
 export class FileHandlingPage extends BasePage {
@@ -17,7 +17,10 @@ export class FileHandlingPage extends BasePage {
   private readonly pdfDownloadLink = '#pdfDownloadLink';
   private lastDownloadedFilename?: string;
 
-  constructor(holder: PageHolder) {
+  constructor(
+    holder: PageHolder,
+    private readonly testData: FileHandlingTestData,
+  ) {
     super(holder);
   }
 
@@ -31,7 +34,7 @@ export class FileHandlingPage extends BasePage {
   }
 
   async uploadSingleFile(): Promise<void> {
-    const file = fileHandlingTestData.singleUpload;
+    const file = this.testData.singleUpload;
     await this.setInputFiles(this.singleFileInput, {
       name: file.name,
       mimeType: file.mimeType,
@@ -41,12 +44,12 @@ export class FileHandlingPage extends BasePage {
 
   async verifySingleFileSelection(): Promise<void> {
     const selectedNames = await this.getSelectedFileNames(this.singleFileInput);
-    expect(selectedNames).toEqual([fileHandlingTestData.singleUpload.name]);
+    expect(selectedNames).toEqual([this.testData.singleUpload.name]);
     await this.expectToHaveJSProperty(this.singleFileInput, 'multiple', false);
   }
 
   async uploadMultipleFiles(): Promise<void> {
-    const files = fileHandlingTestData.multipleUploads.map((file) => ({
+    const files = this.testData.multipleUploads.map((file) => ({
       name: file.name,
       mimeType: file.mimeType,
       buffer: Buffer.from(file.content),
@@ -55,7 +58,7 @@ export class FileHandlingPage extends BasePage {
   }
 
   async verifyMultipleFileSelection(): Promise<void> {
-    const expectedNames = fileHandlingTestData.multipleUploads.map(({ name }) => name);
+    const expectedNames = this.testData.multipleUploads.map(({ name }) => name);
     const selectedNames = await this.getSelectedFileNames(this.multipleFilesInput);
     expect(selectedNames).toEqual(expectedNames);
     await this.expectToHaveJSProperty(this.multipleFilesInput, 'multiple', true);
@@ -69,7 +72,7 @@ export class FileHandlingPage extends BasePage {
   }
 
   async generateTextDownload(): Promise<void> {
-    const data = fileHandlingTestData.downloads.text;
+    const data = this.testData.downloads.text;
     this.lastDownloadedFilename = await this.generateAndDownload(
       data.input,
       this.generateTextButton,
@@ -78,7 +81,7 @@ export class FileHandlingPage extends BasePage {
   }
 
   async generatePdfDownload(): Promise<void> {
-    const data = fileHandlingTestData.downloads.pdf;
+    const data = this.testData.downloads.pdf;
     this.lastDownloadedFilename = await this.generateAndDownload(
       data.input,
       this.generatePdfButton,
@@ -87,7 +90,7 @@ export class FileHandlingPage extends BasePage {
   }
 
   async verifyDownloadedFile(kind: DownloadKind): Promise<void> {
-    const expected = fileHandlingTestData.downloads[kind];
+    const expected = this.testData.downloads[kind];
     expect(this.lastDownloadedFilename).toBe(expected.filename);
     expect(this.lastDownloadedFilename).toMatch(
       new RegExp(`${expected.extension.replace('.', '\\.')}$`, 'i'),

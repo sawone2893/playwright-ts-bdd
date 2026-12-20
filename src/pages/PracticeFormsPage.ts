@@ -1,7 +1,7 @@
 import { BasePage } from '../base/BasePage';
 import { config } from '../support/config';
 import type { PageHolder } from '../support/page-holder';
-import practiceFormsTestData from '../testData/practiceForms.testdata.json';
+import type { PracticeFormsTestData } from '../testData/test-data-fixtures';
 
 /** Page object for the practice site's forms and input-control feature. */
 export class PracticeFormsPage extends BasePage {
@@ -20,7 +20,10 @@ export class PracticeFormsPage extends BasePage {
   private readonly submitResult = '#result';
   private readonly phoneMaxLengthAttribute = 'maxlength';
 
-  constructor(holder: PageHolder) {
+  constructor(
+    holder: PageHolder,
+    private readonly testData: PracticeFormsTestData,
+  ) {
     super(holder);
   }
 
@@ -29,7 +32,7 @@ export class PracticeFormsPage extends BasePage {
   }
 
   async completeFormWithValidValues(): Promise<void> {
-    const data = practiceFormsTestData.validForm;
+    const data = this.testData.validForm;
     await this.write(this.nameInput, data.name);
     await this.write(this.emailInput, data.email);
     await this.write(this.phoneInput, data.phone);
@@ -58,7 +61,7 @@ export class PracticeFormsPage extends BasePage {
   }
 
   async verifyValidFormValues(): Promise<void> {
-    const data = practiceFormsTestData.validForm;
+    const data = this.testData.validForm;
     await this.expectToHaveValue(this.nameInput, data.name);
     await this.expectToHaveValue(this.emailInput, data.email);
     await this.expectToHaveValue(this.phoneInput, data.phone);
@@ -96,7 +99,7 @@ export class PracticeFormsPage extends BasePage {
   }
 
   async submitReversedDateRange(): Promise<void> {
-    const data = practiceFormsTestData.negativeForm.reversedDateRange;
+    const data = this.testData.negativeForm.reversedDateRange;
     await this.write(this.rangeStartInput, data.start);
     await this.write(this.rangeEndInput, data.end);
     await this.submitForm();
@@ -105,23 +108,23 @@ export class PracticeFormsPage extends BasePage {
   async verifyDateRangeRejected(): Promise<void> {
     await this.expectToHaveText(
       this.submitResult,
-      practiceFormsTestData.negativeForm.reversedDateRange.expectedResult,
+      this.testData.negativeForm.reversedDateRange.expectedResult,
     );
   }
 
   async enterOverlongName(): Promise<void> {
-    await this.write(this.nameInput, practiceFormsTestData.negativeForm.overlongName);
+    await this.write(this.nameInput, this.testData.negativeForm.overlongName);
   }
 
   async verifyNameAndPhoneLengthLimits(): Promise<void> {
     await this.expectToHaveValue(
       this.nameInput,
-      practiceFormsTestData.constraints.expectedNameAfterMaxLength,
+      this.testData.constraints.expectedNameAfterMaxLength,
     );
     await this.expectToHaveAttribute(
       this.phoneInput,
       this.phoneMaxLengthAttribute,
-      practiceFormsTestData.constraints.phoneMaxLength,
+      this.testData.constraints.phoneMaxLength,
     );
   }
 

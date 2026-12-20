@@ -7,6 +7,7 @@ import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
 import { WindowsDemoPage } from '../pages/WindowsDemoPage';
 import type { PageHolder } from '../support/page-holder';
+import type { TestDataFixtures } from '../testData/test-data-fixtures';
 
 export class PageManager {
   private readonly holder: PageHolder;
@@ -18,7 +19,10 @@ export class PageManager {
   private _practiceFormsPage?: PracticeFormsPage;
   private _fileHandlingPage?: FileHandlingPage;
 
-  constructor(initialPage: Page) {
+  constructor(
+    initialPage: Page,
+    private readonly testData: TestDataFixtures,
+  ) {
     this.holder = { current: initialPage };
   }
 
@@ -65,14 +69,14 @@ export class PageManager {
 
   get practiceFormsPage(): PracticeFormsPage {
     if (!this._practiceFormsPage) {
-      this._practiceFormsPage = new PracticeFormsPage(this.holder);
+      this._practiceFormsPage = new PracticeFormsPage(this.holder, this.testData.practiceForms);
     }
     return this._practiceFormsPage;
   }
 
   get fileHandlingPage(): FileHandlingPage {
     if (!this._fileHandlingPage) {
-      this._fileHandlingPage = new FileHandlingPage(this.holder);
+      this._fileHandlingPage = new FileHandlingPage(this.holder, this.testData.fileHandling);
     }
     return this._fileHandlingPage;
   }

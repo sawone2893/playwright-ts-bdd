@@ -29,39 +29,53 @@ if (!fs.existsSync(jsonFilePath)) {
   process.exit(1);
 }
 
-try {
-  const browserName = process.env.BROWSER || 'chromium';
-  const activeEnv = process.env.ENV || 'qa';
+async function generateReport() {
+  let jsonInputDir;
+  try {
+    jsonInputDir = await fs.promises.mkdtemp(
+      path.join(os.tmpdir(), 'playwright-ts-bdd-cucumber-report-'),
+    );
+    await fs.promises.copyFile(jsonFilePath, path.join(jsonInputDir, 'cucumber-report.json'));
 
-  report.generate({
-    jsonDir: './reports',
-    reportPath: './reports/html-report',
-    openReportInBrowser: false,
-    saveCollectedJSON: false,
-    disableLog: false,
-    metadata: {
-      browser: {
-        name: browserName.toUpperCase(),
-        version: 'Latest',
-      },
-      device: process.env.DEVICE || 'Desktop (1920x1080)',
-      platform: {
-        name: os.platform(),
-        version: os.release(),
-      },
-    },
-    customData: {
-      title: 'Run Execution Details',
-      data: [
-        { label: 'Environment', value: activeEnv.toUpperCase() },
-        { label: 'Target Browser', value: browserName },
-        { label: 'Generated At', value: new Date().toLocaleString() },
-      ],
-    },
-  });
+    const browserName = process.env.BROWSER || 'chromium';
+    const activeEnv = process.env.ENV || 'qa';
 
-  console.log('\x1b[32m[Success]\x1b[0m HTML Report generated at: reports/html-report/index.html');
-} catch (error) {
-  console.error('\x1b[31m[Report Generation Failed]:\x1b[0m', error);
-  process.exitCode = 1;
+    await report.generate({
+      jsonDir: jsonInputDir,
+      reportPath: './reports/html-report',
+      openReportInBrowser: false,
+      saveCollectedJSON: false,
+      disableLog: false,
+      metadata: {
+        browser: {
+          name: browserName.toUpperCase(),
+          version: 'Latest',
+        },
+        device: process.env.DEVICE || 'Desktop (1920x1080)',
+        platform: {
+          name: os.platform(),
+          version: os.release(),
+        },
+      },
+      customData: {
+        title: 'Run Execution Details',
+        environment: activeEnv.toUpperCase(),
+        'Target Browser': browserName,
+        'Generated At': new Date().toLocaleString(),
+      },
+    });
+
+    console.log(
+      '\x1b[32m[Success]\x1b[0m HTML Report generated at: reports/html-report/index.html',
+    );
+  } catch (error) {
+    console.error('\x1b[31m[Report Generation Failed]:\x1b[0m', error);
+    process.exitCode = 1;
+  } finally {
+    if (jsonInputDir) {
+      fs.rmSync(jsonInputDir, { recursive: true, force: true });
+    }
+  }
 }
+
+generateReport();

@@ -7,7 +7,15 @@ console.log(`[Cucumber] Retry metrics run ID: ${process.env.CUCUMBER_RUN_ID}`);
 const common = {
   paths: ['tests/acceptance/features/**/*.feature'],
   import: ['tests/acceptance/steps/**/*.ts', 'src/support/**/*.ts'],
-  format: ['summary', 'html:reports/cucumber-report.html', 'json:reports/cucumber-report.json'],
+  format: [
+    'summary',
+    'html:reports/cucumber-report.html',
+    'json:reports/cucumber-report.json',
+    'allure-cucumberjs/reporter',
+  ],
+  formatOptions: {
+    resultsDir: 'reports/allure-results',
+  },
 };
 
 const defaultProfile = {
@@ -19,7 +27,7 @@ const defaultProfile = {
 
 const single = {
   ...common,
-  format: ['summary'],
+  format: ['summary', 'allure-cucumberjs/reporter'],
   parallel: 1,
   retry: 0,
 };

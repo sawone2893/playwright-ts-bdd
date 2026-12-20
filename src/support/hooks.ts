@@ -1,17 +1,16 @@
 import { After, AfterAll, Before, Status, setDefaultTimeout } from '@cucumber/cucumber';
 import { type Browser, request } from '@playwright/test';
-import * as fs from 'fs';
-import * as path from 'path';
 import { ApiManager } from '../api/ApiManager';
 import { PageManager } from '../pageObjectFactory/PageManager';
+import { testDataFixtures } from '../testData/test-data-fixtures';
 import { createArtifactName } from './artifact-naming';
 import { BrowserFactory } from './browser-factory';
 import { config } from './config';
 import type { CustomWorld } from './custom-world';
 import { recordRetry } from './retry-metrics';
+import { ScenarioArtifactFixture } from './scenario-artifacts';
 import { getScenarioResources } from './scenario-resources';
 import { runTeardownActions } from './teardown-actions';
-import { testDataFixtures } from '../testData/test-data-fixtures';
 
 setDefaultTimeout(config.cucumberTimeout);
 
@@ -78,6 +77,22 @@ After(async function (this: CustomWorld, scenario) {
     scenario.testCaseStartedId,
   );
   const failures: Error[] = [];
+  const artifacts = new ScenarioArtifactFixture({
+    isFailed,
+    artifactName,
+    page: activePage,
+    context,
+    lastResponse: this.lastResponse,
+    enableTracing: config.enableTracing,
+    recordVideo: config.recordVideo,
+    attach: async (data, mediaType) => {
+      if (typeof data === 'string') {
+        await this.attach(data, mediaType);
+      } else {
+        await this.attach(data, mediaType);
+      }
+    },
+  });
 
   const attempt = async (operation: string, action: () => Promise<void>): Promise<void> => {
     failures.push(...(await runTeardownActions([{ operation, run: action }])));
@@ -103,67 +118,8 @@ After(async function (this: CustomWorld, scenario) {
     });
   }
 
-  let videoPath: string | null = null;
-
   try {
-    const lastResponse = this.lastResponse;
-    if (isFailed && lastResponse) {
-      await attempt('attach last API response', async () => {
-        const responseBody = await lastResponse.text();
-        await this.attach(
-          `Status: ${lastResponse.status()}\nURL: ${lastResponse.url()}\nBody:\n${responseBody}`,
-          'text/plain',
-        );
-      });
-    }
-
-    if (isFailed && activePage && !activePage.isClosed()) {
-      await attempt('capture failure screenshot', async () => {
-        const screenshotDir = path.resolve('reports/screenshots');
-        fs.mkdirSync(screenshotDir, { recursive: true });
-
-        const screenshot = await activePage.screenshot({
-          path: path.join(screenshotDir, `${artifactName}.png`),
-          fullPage: true,
-        });
-        await this.attach(screenshot, 'image/png');
-      });
-    }
-
-    if (context && config.enableTracing) {
-      if (isFailed) {
-        let tracePath: string | undefined;
-        await attempt('save failure trace', async () => {
-          const tracesDir = path.resolve('reports/traces');
-          fs.mkdirSync(tracesDir, { recursive: true });
-
-          const outputPath = path.join(tracesDir, `${artifactName}.zip`);
-          await context.tracing.stop({ path: outputPath });
-          tracePath = outputPath;
-          console.log(`Trace saved: ${outputPath}`);
-        });
-
-        if (tracePath) {
-          const savedTracePath = tracePath;
-          await attempt('attach failure trace', async () => {
-            await this.attach(fs.readFileSync(savedTracePath), 'application/zip');
-          });
-        }
-      } else {
-        await attempt('stop trace', async () => {
-          await context.tracing.stop();
-        });
-      }
-    }
-
-    if (config.recordVideo && activePage) {
-      await attempt('resolve scenario video path', async () => {
-        const video = activePage.video();
-        if (video) {
-          videoPath = await video.path();
-        }
-      });
-    }
+    await artifacts.captureBeforeTeardown();
   } finally {
     await attempt('close scenario page', async () => {
       if (activePage && !activePage.isClosed()) {
@@ -182,28 +138,8 @@ After(async function (this: CustomWorld, scenario) {
     });
   }
 
-  if (videoPath) {
-    const recordedVideoPath = videoPath;
-    await attempt(isFailed ? 'retain failure video' : 'delete passing video', async () => {
-      if (!fs.existsSync(recordedVideoPath)) {
-        throw new Error(`Recorded video was not found: ${recordedVideoPath}`);
-      }
-
-      if (!isFailed) {
-        fs.unlinkSync(recordedVideoPath);
-        return;
-      }
-
-      const videosDir = path.resolve('reports/videos');
-      fs.mkdirSync(videosDir, { recursive: true });
-
-      const targetVideoPath = path.join(videosDir, `${artifactName}.webm`);
-      fs.renameSync(recordedVideoPath, targetVideoPath);
-
-      const videoBuffer = fs.readFileSync(targetVideoPath);
-      await this.attach(videoBuffer, 'video/webm');
-    });
-  }
+  await artifacts.finalizeVideoAfterTeardown();
+  failures.push(...artifacts.errors);
 
   if (failures.length > 0) {
     throw new AggregateError(

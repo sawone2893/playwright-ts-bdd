@@ -11,6 +11,7 @@ import type { CustomWorld } from './custom-world';
 import { recordRetry } from './retry-metrics';
 import { getScenarioResources } from './scenario-resources';
 import { runTeardownActions } from './teardown-actions';
+import { testDataFixtures } from '../testData/test-data-fixtures';
 
 setDefaultTimeout(config.cucumberTimeout);
 
@@ -23,6 +24,7 @@ AfterAll(async () => {
 });
 
 Before(async function (this: CustomWorld, scenario) {
+  this.testData = testDataFixtures;
   const tags = scenario.pickle.tags.map((tag) => tag.name);
   const resources = getScenarioResources(tags);
 
@@ -62,7 +64,7 @@ Before(async function (this: CustomWorld, scenario) {
 
   this.page = await this.context.newPage();
   // Scoped strictly to this scenario's thread:
-  this.pageManager = new PageManager(this.page);
+  this.pageManager = new PageManager(this.page, this.testData);
 });
 
 After(async function (this: CustomWorld, scenario) {

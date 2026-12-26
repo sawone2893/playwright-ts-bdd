@@ -46,8 +46,7 @@ When(
       password: rawData.password ?? '',
       dateOfBirth: rawData['Date of Birth'] ?? '1990-01-01',
       newsletter: rawData['Sign up for our newsletter']?.toLowerCase() === 'true',
-      specialOffers:
-        rawData['Receive special offers from our partners']?.toLowerCase() === 'true',
+      specialOffers: rawData['Receive special offers from our partners']?.toLowerCase() === 'true',
     };
 
     await this.pageManager!.signUpPage.fillAccountDetails(details);

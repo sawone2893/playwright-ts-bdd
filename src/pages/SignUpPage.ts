@@ -51,7 +51,7 @@ export class SignUpPage extends BasePage {
   }
 
   async openSignUpForm(): Promise<void> {
-    await this.goto(config.baseUrl+'/login');
+    await this.goto(`${config.baseUrl}/login`);
   }
 
   async fillSignUpDetails(details: SignUpDetails): Promise<void> {

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 reports/
+allure-results/
 
 # Ignore local env files inside env folder
 env/.env*

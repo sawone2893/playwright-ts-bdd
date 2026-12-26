@@ -1,0 +1,107 @@
+import { BasePage } from '../base/BasePage';
+import { config } from '../support/config';
+import type { PageHolder } from '../support/page-holder';
+
+export interface SignUpDetails {
+  name: string;
+  email: string;
+}
+
+export interface AccountDetails {
+  title: string;
+  password: string;
+  dateOfBirth: string;
+  newsletter: boolean;
+  specialOffers: boolean;
+}
+
+export interface AddressDetails {
+  firstName: string;
+  lastName: string;
+  company: string;
+  address: string;
+  address2: string;
+  country: string;
+  state: string;
+  city: string;
+  zipCode: string;
+  mobileNumber: string;
+}
+
+export class SignUpPage extends BasePage {
+  private readonly nameInput = "[data-qa='signup-name']";
+  private readonly emailInput = "[data-qa='signup-email']";
+  private readonly signUpButton = "[data-qa='signup-button']";
+  private readonly accountPasswordInput = "[data-qa='password']";
+  private readonly firstNameInput = "[data-qa='first_name']";
+  private readonly lastNameInput = "[data-qa='last_name']";
+  private readonly companyInput = "[data-qa='company']";
+  private readonly addressInput = "[data-qa='address']";
+  private readonly address2Input = "[data-qa='address2']";
+  private readonly countrySelect = "[data-qa='country']";
+  private readonly stateInput = "[data-qa='state']";
+  private readonly cityInput = "[data-qa='city']";
+  private readonly zipCodeInput = "[data-qa='zipcode']";
+  private readonly mobileNumberInput = "[data-qa='mobile_number']";
+  private readonly createAccountButton = "[data-qa='create-account']";
+  private readonly accountCreatedMessage = '#form p:first-of-type';
+
+  constructor(holder: PageHolder) {
+    super(holder);
+  }
+
+  async openSignUpForm(): Promise<void> {
+    await this.goto(config.baseUrl+'/login');
+  }
+
+  async fillSignUpDetails(details: SignUpDetails): Promise<void> {
+    await this.type(this.nameInput, details.name);
+    await this.type(this.emailInput, details.email);
+  }
+
+  async submitSignUp(): Promise<void> {
+    await this.click(this.signUpButton);
+  }
+
+  async verifyAccountInformationPage(): Promise<void> {
+    await this.expectToBeVisible(this.accountPasswordInput);
+  }
+
+  async fillAccountDetails(details: AccountDetails): Promise<void> {
+    await this.click(details.title.toLowerCase().startsWith('mr') ? '#id_gender1' : '#id_gender2');
+    await this.type(this.accountPasswordInput, details.password);
+
+    const [year, month, day] = details.dateOfBirth.split('-');
+    await this.page.selectOption('#days', day?.replace(/^0/, '') ?? '');
+    await this.page.selectOption('#months', String(Number(month)));
+    await this.page.selectOption('#years', year ?? '');
+
+    if (details.newsletter) {
+      await this.check('#newsletter');
+    }
+    if (details.specialOffers) {
+      await this.check('#optin');
+    }
+  }
+
+  async fillAddressDetails(details: AddressDetails): Promise<void> {
+    await this.type(this.firstNameInput, details.firstName);
+    await this.type(this.lastNameInput, details.lastName);
+    await this.type(this.companyInput, details.company);
+    await this.type(this.addressInput, details.address);
+    await this.type(this.address2Input, details.address2);
+    await this.selectDropdownByLabel(this.countrySelect, details.country);
+    await this.type(this.stateInput, details.state);
+    await this.type(this.cityInput, details.city);
+    await this.type(this.zipCodeInput, details.zipCode);
+    await this.type(this.mobileNumberInput, details.mobileNumber);
+  }
+
+  async createAccount(): Promise<void> {
+    await this.click(this.createAccountButton);
+  }
+
+  async verifyAccountCreated(expectedMessage: string): Promise<void> {
+    await this.expectToContainText(this.accountCreatedMessage, expectedMessage);
+  }
+}

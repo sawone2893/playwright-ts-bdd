@@ -5,6 +5,7 @@ import { FileHandlingPage } from '../pages/FileHandlingPage';
 import { IframeSandboxPage } from '../pages/IframeSandboxPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { LoginPage } from '../pages/LoginPage';
+import { SignUpPage } from '../pages/SignUpPage';
 import { WindowsDemoPage } from '../pages/WindowsDemoPage';
 import type { PageHolder } from '../support/page-holder';
 import type { TestDataFixtures } from '../testData/test-data-fixtures';
@@ -18,6 +19,7 @@ export class PageManager {
   private _windowsDemoPage?: WindowsDemoPage;
   private _practiceFormsPage?: PracticeFormsPage;
   private _fileHandlingPage?: FileHandlingPage;
+  private _signUpPage?: SignUpPage;
 
   constructor(
     initialPage: Page,
@@ -79,5 +81,12 @@ export class PageManager {
       this._fileHandlingPage = new FileHandlingPage(this.holder, this.testData.fileHandling);
     }
     return this._fileHandlingPage;
+  }
+
+  get signUpPage(): SignUpPage {
+    if (!this._signUpPage) {
+      this._signUpPage = new SignUpPage(this.holder);
+    }
+    return this._signUpPage;
   }
 }

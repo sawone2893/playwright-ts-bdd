@@ -79,6 +79,7 @@ The currently checked-in `env/.env.*` files are tracked by Git. The `.gitignore`
 | --- | --- | --- |
 | `ENV` | Selects the environment file; read from the process only | `qa`; one of `dev`, `qa`, `staging`, `prod`, `local` |
 | `BASE_URL` | UI application base URL | `https://www.saucedemo.com` |
+| `SIGNUP_BASE_URL` | Account registration site base URL | `https://automationexercise.com` |
 | `AUTOMATION_PRACTICE_URL` | Practice forms and file-handling site base URL | `https://testautomationpractice.blogspot.com/` |
 | `API_BASE_URL` | API request base URL | `https://jsonplaceholder.typicode.com` |
 | `API_TIMEOUT` | API request timeout in milliseconds | `15000`; positive integer |

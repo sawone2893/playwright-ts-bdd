@@ -8,6 +8,11 @@ export interface FileUpload {
   buffer: Uint8Array;
 }
 
+export interface ChildTextExpectation {
+  selector: string;
+  expectedText: string | RegExp;
+}
+
 /**
  * Driver-neutral UI operations implemented by each automation tool's base page.
  * Selectors are strings so callers don't depend on a driver's locator type.
@@ -27,11 +32,27 @@ export interface BasePageActions {
   ): Promise<void>;
   type(selector: string, text: string, delay?: number, options?: BaseActionOptions): Promise<void>;
   click(selector: string, options?: BaseActionOptions): Promise<void>;
+  clickButtonByName(buttonName: string, options?: BaseActionOptions): Promise<void>;
+  clickFirstChildInTextMatchedContainer(
+    containerSelector: string,
+    matchingText: string,
+    childSelector: string,
+    options?: BaseActionOptions,
+  ): Promise<void>;
+  expectChildTextsInTextMatchedContainer(
+    containerSelector: string,
+    matchingText: string,
+    expectations: ChildTextExpectation[],
+    timeout?: number,
+  ): Promise<void>;
+  clickAndGetDownloadFilename(selector: string, options?: BaseActionOptions): Promise<string>;
   setInputFiles(
     selector: string,
     files: FileUpload | FileUpload[],
     options?: BaseActionOptions,
   ): Promise<void>;
+  getSelectedFileNames(selector: string): Promise<string[]>;
+  isInputValid(selector: string): Promise<boolean>;
   getText(selector: string, options?: BaseActionOptions): Promise<string>;
   getInputValue(selector: string, options?: BaseActionOptions): Promise<string>;
   selectDropdownByValue(
@@ -67,6 +88,12 @@ export interface BasePageActions {
   ): Promise<void>;
   expectToHaveValues(selector: string, expectedValues: string[], timeout?: number): Promise<void>;
   expectToBeChecked(selector: string, timeout?: number): Promise<void>;
+  expectToHaveJSProperty(
+    selector: string,
+    propertyName: string,
+    expectedValue: unknown,
+    timeout?: number,
+  ): Promise<void>;
   expectToHaveAttribute(
     selector: string,
     attributeName: string,

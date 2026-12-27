@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { strict as assert } from 'node:assert';
 import { BasePage } from '../base/BasePage';
 import { config } from '../support/config';
 import type { PageHolder } from '../support/page-holder';
@@ -44,7 +44,7 @@ export class FileHandlingPage extends BasePage {
 
   async verifySingleFileSelection(): Promise<void> {
     const selectedNames = await this.getSelectedFileNames(this.singleFileInput);
-    expect(selectedNames).toEqual([this.testData.singleUpload.name]);
+    assert.deepStrictEqual(selectedNames, [this.testData.singleUpload.name]);
     await this.expectToHaveJSProperty(this.singleFileInput, 'multiple', false);
   }
 
@@ -60,13 +60,13 @@ export class FileHandlingPage extends BasePage {
   async verifyMultipleFileSelection(): Promise<void> {
     const expectedNames = this.testData.multipleUploads.map(({ name }) => name);
     const selectedNames = await this.getSelectedFileNames(this.multipleFilesInput);
-    expect(selectedNames).toEqual(expectedNames);
+    assert.deepStrictEqual(selectedNames, expectedNames);
     await this.expectToHaveJSProperty(this.multipleFilesInput, 'multiple', true);
   }
 
   async verifyUploadControlsStartEmpty(): Promise<void> {
-    expect(await this.getSelectedFileNames(this.singleFileInput)).toEqual([]);
-    expect(await this.getSelectedFileNames(this.multipleFilesInput)).toEqual([]);
+    assert.deepStrictEqual(await this.getSelectedFileNames(this.singleFileInput), []);
+    assert.deepStrictEqual(await this.getSelectedFileNames(this.multipleFilesInput), []);
     await this.expectToHaveJSProperty(this.singleFileInput, 'multiple', false);
     await this.expectToHaveJSProperty(this.multipleFilesInput, 'multiple', true);
   }
@@ -91,8 +91,11 @@ export class FileHandlingPage extends BasePage {
 
   async verifyDownloadedFile(kind: DownloadKind): Promise<void> {
     const expected = this.testData.downloads[kind];
-    expect(this.lastDownloadedFilename).toBe(expected.filename);
-    expect(this.lastDownloadedFilename).toMatch(
+    const filename = this.lastDownloadedFilename;
+    assert.ok(filename, 'Expected a file download before verifying its filename.');
+    assert.strictEqual(filename, expected.filename);
+    assert.match(
+      filename,
       new RegExp(`${expected.extension.replace('.', '\\.')}$`, 'i'),
     );
   }
@@ -105,18 +108,6 @@ export class FileHandlingPage extends BasePage {
     await this.write(this.downloadTextInput, content);
     await this.click(generateButton);
     await this.expectToBeVisible(downloadLink);
-    const [download] = await Promise.all([
-      this.page.waitForEvent('download'),
-      this.click(downloadLink),
-    ]);
-    return download.suggestedFilename();
-  }
-
-  private async getSelectedFileNames(selector: string): Promise<string[]> {
-    return await this.page
-      .locator(selector)
-      .evaluate((element: HTMLInputElement) =>
-        Array.from(element.files ?? [], (file) => file.name),
-      );
+    return await this.clickAndGetDownloadFilename(downloadLink);
   }
 }

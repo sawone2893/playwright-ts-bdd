@@ -3,9 +3,14 @@ import { UiAssertions } from '../assertions/UiAssertions';
 import { config } from '../support/config';
 import { navigateWithTransientRetry } from '../support/navigation-retry';
 import type { PageHolder } from '../support/page-holder';
-import type { BaseActionOptions, BasePageActions, FileUpload } from './BasePageActions';
+import type {
+  BaseActionOptions,
+  BasePageActions,
+  ChildTextExpectation,
+  FileUpload,
+} from './BasePageActions';
 
-export type { BaseActionOptions, FileUpload } from './BasePageActions';
+export type { BaseActionOptions, ChildTextExpectation, FileUpload } from './BasePageActions';
 
 export interface ActionOptions extends BaseActionOptions {
   /**
@@ -251,6 +256,55 @@ export abstract class BasePage implements BasePageActions {
     await element.click({ timeout: options?.timeout });
   }
 
+  async clickButtonByName(buttonName: string, options?: BaseActionOptions): Promise<void> {
+    await this.page
+      .getByRole('button', { name: buttonName })
+      .first()
+      .click({ timeout: options?.timeout });
+  }
+
+  async clickFirstChildInTextMatchedContainer(
+    containerSelector: string,
+    matchingText: string,
+    childSelector: string,
+    options?: BaseActionOptions,
+  ): Promise<void> {
+    const container = this.page
+      .locator(containerSelector)
+      .filter({ hasText: matchingText })
+      .first();
+    await container.locator(childSelector).first().click({ timeout: options?.timeout });
+  }
+
+  async expectChildTextsInTextMatchedContainer(
+    containerSelector: string,
+    matchingText: string,
+    expectations: ChildTextExpectation[],
+    timeout = config.uiTimeout,
+  ): Promise<void> {
+    const container = this.page.locator(containerSelector).filter({ hasText: matchingText });
+    await UiAssertions.toBeVisible(container, timeout);
+
+    for (const expectation of expectations) {
+      await UiAssertions.toHaveText(
+        container.locator(expectation.selector),
+        expectation.expectedText,
+        timeout,
+      );
+    }
+  }
+
+  async clickAndGetDownloadFilename(
+    selector: string,
+    options?: BaseActionOptions,
+  ): Promise<string> {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download', options),
+      this.click(selector, options),
+    ]);
+    return download.suggestedFilename();
+  }
+
   async setInputFiles(
     selector: string | Locator,
     files: FileUpload | FileUpload[],
@@ -265,6 +319,18 @@ export abstract class BasePage implements BasePageActions {
       }),
     );
     await element.setInputFiles(playwrightFiles, { timeout: options?.timeout });
+  }
+
+  async getSelectedFileNames(selector: string): Promise<string[]> {
+    return await this.getLocator(selector).evaluate((element: HTMLInputElement) =>
+      Array.from(element.files ?? [], (file) => file.name),
+    );
+  }
+
+  async isInputValid(selector: string): Promise<boolean> {
+    return await this.getLocator(selector).evaluate(
+      (element: HTMLInputElement) => element.validity.valid,
+    );
   }
 
   async getText(selector: string | Locator, options?: ActionOptions): Promise<string> {

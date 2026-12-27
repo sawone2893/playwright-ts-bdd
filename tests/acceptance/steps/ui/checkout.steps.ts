@@ -1,10 +1,10 @@
 import { type DataTable, Given, Then, When } from '@cucumber/cucumber';
-import type { CartItemExpectation } from '../../../../src/pages/AutomationExerciseCartPage';
-import type { PaymentDetails } from '../../../../src/pages/AutomationExerciseCheckoutPage';
+import type { CartItemExpectation } from '../../../../src/pages/CartPage';
+import type { PaymentDetails } from '../../../../src/pages/CheckoutPage';
 import type { CustomWorld } from '../../../../src/support/custom-world';
 
 Given('the user opens the Automation Exercise products page', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseProductsPage.openProductsPage();
+  await this.pageManager!.productsPage.openProductsPage();
 });
 
 When(
@@ -12,25 +12,25 @@ When(
   async function (this: CustomWorld, dataTable: DataTable) {
     const products = dataTable.hashes();
     for (const product of products) {
-      await this.pageManager!.automationExerciseProductsPage.addProductToCart(product.productName);
+      await this.pageManager!.productsPage.addProductToCart(product.productName);
     }
   },
 );
 
 When('the user opens the Automation Exercise cart', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseProductsPage.openCart();
+  await this.pageManager!.productsPage.openCart();
 });
 
 When('the user proceeds to checkout', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseCartPage.proceedToCheckout();
+  await this.pageManager!.cartPage.proceedToCheckout();
 });
 
 When('the guest continues shopping', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseCartPage.continueShopping();
+  await this.pageManager!.cartPage.continueShopping();
 });
 
 When('the user proceeds to payment', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseCheckoutPage.placeOrder();
+  await this.pageManager!.checkoutPage.placeOrder();
 });
 
 When('the user enters payment details:', async function (this: CustomWorld, dataTable: DataTable) {
@@ -42,11 +42,11 @@ When('the user enters payment details:', async function (this: CustomWorld, data
     expiryMonth: rawData.expiryMonth ?? '',
     expiryYear: rawData.expiryYear ?? '',
   };
-  await this.pageManager!.automationExerciseCheckoutPage.fillPaymentDetails(paymentDetails);
+  await this.pageManager!.checkoutPage.fillPaymentDetails(paymentDetails);
 });
 
 When('the user submits the payment', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseCheckoutPage.submitPayment();
+  await this.pageManager!.checkoutPage.submitPayment();
 });
 
 Then(
@@ -58,21 +58,21 @@ Then(
       quantity: item.quantity,
       total: item.total,
     }));
-    await this.pageManager!.automationExerciseCartPage.verifyItems(items);
+    await this.pageManager!.cartPage.verifyItems(items);
   },
 );
 
 Then(
   'the checkout page should prompt the guest to register or log in',
   async function (this: CustomWorld) {
-    await this.pageManager!.automationExerciseCartPage.verifyGuestCheckoutPrompt();
+    await this.pageManager!.cartPage.verifyGuestCheckoutPrompt();
   },
 );
 
 Then('the delivery and invoice addresses should be displayed', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseCheckoutPage.verifyDeliveryAndInvoiceAddresses();
+  await this.pageManager!.checkoutPage.verifyDeliveryAndInvoiceAddresses();
 });
 
 Then('the order confirmation should be displayed', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseCheckoutPage.verifyOrderConfirmation();
+  await this.pageManager!.checkoutPage.verifyOrderConfirmation();
 });

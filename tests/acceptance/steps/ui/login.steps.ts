@@ -20,7 +20,7 @@ const getRegisteredAccount = (world: CustomWorld): RegisteredAccount => {
 };
 
 Given('the user opens the Automation Exercise login page', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseAuthPage.openLoginPage();
+  await this.pageManager!.authPage.openLoginPage();
 });
 
 Given('a new Automation Exercise account is registered', async function (this: CustomWorld) {
@@ -64,22 +64,22 @@ Given('a new Automation Exercise account is registered', async function (this: C
     'Congratulations! Your new account has been successfully created!',
   );
   await signUpPage.continueToHomePage();
-  await this.pageManager!.automationExerciseAuthPage.verifyLoggedInAs(account.name);
+  await this.pageManager!.authPage.verifyLoggedInAs(account.name);
 });
 
 When('the user logs out of Automation Exercise', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseAuthPage.logout();
+  await this.pageManager!.authPage.logout();
 });
 
 When('the user logs in with the registered account', async function (this: CustomWorld) {
   const account = getRegisteredAccount(this);
-  await this.pageManager!.automationExerciseAuthPage.login(account.email, account.password);
+  await this.pageManager!.authPage.login(account.email, account.password);
 });
 
 When(
   'the user logs in with email {string} and password {string}',
   async function (this: CustomWorld, email: string, password: string) {
-    await this.pageManager!.automationExerciseAuthPage.login(email, password);
+    await this.pageManager!.authPage.login(email, password);
   },
 );
 
@@ -96,21 +96,21 @@ When(
 
 When('the user deletes the registered account', async function (this: CustomWorld) {
   getRegisteredAccount(this);
-  await this.pageManager!.automationExerciseAuthPage.deleteAccount();
+  await this.pageManager!.authPage.deleteAccount();
 });
 
 Then('the Automation Exercise login form should be displayed', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseAuthPage.verifyLoginFormVisible();
+  await this.pageManager!.authPage.verifyLoginFormVisible();
 });
 
 Then('the Automation Exercise signup form should be displayed', async function (this: CustomWorld) {
-  await this.pageManager!.automationExerciseAuthPage.verifySignupFormVisible();
+  await this.pageManager!.signUpPage.verifySignupFormVisible();
 });
 
 Then(
   'the Automation Exercise login error should contain {string}',
   async function (this: CustomWorld, expectedMessage: string) {
-    await this.pageManager!.automationExerciseAuthPage.verifyLoginError(expectedMessage);
+    await this.pageManager!.authPage.verifyLoginError(expectedMessage);
   },
 );
 
@@ -123,13 +123,13 @@ Then(
 
 Then('the logged-in account name should be displayed', async function (this: CustomWorld) {
   const account = getRegisteredAccount(this);
-  await this.pageManager!.automationExerciseAuthPage.verifyLoggedInAs(account.name);
+  await this.pageManager!.authPage.verifyLoggedInAs(account.name);
 });
 
 Then(
   'the account deletion confirmation should be displayed',
   async function (this: CustomWorld) {
-    await this.pageManager!.automationExerciseAuthPage.verifyAccountDeleted();
+    await this.pageManager!.authPage.verifyAccountDeleted();
     registeredAccounts.delete(this);
   },
 );

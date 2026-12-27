@@ -2,7 +2,11 @@ import { BasePage } from '../base/BasePage';
 import { config } from '../support/config';
 import type { PageHolder } from '../support/page-holder';
 
-export class AutomationExerciseProductsPage extends BasePage {
+export class ProductsPage extends BasePage {
+  private readonly productContainer = '.product-image-wrapper';
+  private readonly addToCartButton = '.add-to-cart';
+  private readonly continueShoppingButton = "button:has-text('Continue Shopping')";
+
   constructor(holder: PageHolder) {
     super(holder);
   }
@@ -12,12 +16,12 @@ export class AutomationExerciseProductsPage extends BasePage {
   }
 
   async addProductToCart(productName: string): Promise<void> {
-    const product = this.page
-      .locator('.product-image-wrapper')
-      .filter({ hasText: productName })
-      .first();
-    await this.click(product.locator('.add-to-cart').first());
-    await this.click("button:has-text('Continue Shopping')");
+    await this.clickFirstChildInTextMatchedContainer(
+      this.productContainer,
+      productName,
+      this.addToCartButton,
+    );
+    await this.click(this.continueShoppingButton);
   }
 
   async openCart(): Promise<void> {

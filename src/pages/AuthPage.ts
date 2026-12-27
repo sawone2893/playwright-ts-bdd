@@ -2,13 +2,14 @@ import { BasePage } from '../base/BasePage';
 import { config } from '../support/config';
 import type { PageHolder } from '../support/page-holder';
 
-export class AutomationExerciseAuthPage extends BasePage {
+export class AuthPage extends BasePage {
   private readonly loginEmailInput = "[data-qa='login-email']";
   private readonly loginPasswordInput = "[data-qa='login-password']";
   private readonly loginButton = "[data-qa='login-button']";
-  private readonly signupNameInput = "[data-qa='signup-name']";
-  private readonly signupEmailInput = "[data-qa='signup-email']";
-  private readonly signupButton = "[data-qa='signup-button']";
+  private readonly logoutLink = "a[href='/logout']";
+  private readonly deleteAccountLink = "a[href='/delete_account']";
+  private readonly body = 'body';
+  private readonly header = 'header';
 
   constructor(holder: PageHolder) {
     super(holder);
@@ -25,11 +26,11 @@ export class AutomationExerciseAuthPage extends BasePage {
   }
 
   async logout(): Promise<void> {
-    await this.click("a[href='/logout']");
+    await this.click(this.logoutLink);
   }
 
   async deleteAccount(): Promise<void> {
-    await this.click("a[href='/delete_account']");
+    await this.click(this.deleteAccountLink);
   }
 
   async verifyLoginFormVisible(): Promise<void> {
@@ -38,22 +39,16 @@ export class AutomationExerciseAuthPage extends BasePage {
     await this.expectToBeVisible(this.loginButton);
   }
 
-  async verifySignupFormVisible(): Promise<void> {
-    await this.expectToBeVisible(this.signupNameInput);
-    await this.expectToBeVisible(this.signupEmailInput);
-    await this.expectToBeVisible(this.signupButton);
-  }
-
   async verifyLoginError(expectedMessage: string): Promise<void> {
-    await this.expectToContainText('body', expectedMessage);
+    await this.expectToContainText(this.body, expectedMessage);
   }
 
   async verifyLoggedInAs(name: string): Promise<void> {
-    await this.expectToContainText('header', `Logged in as ${name}`);
-    await this.expectToBeVisible("a[href='/logout']");
+    await this.expectToContainText(this.header, `Logged in as ${name}`);
+    await this.expectToBeVisible(this.logoutLink);
   }
 
   async verifyAccountDeleted(): Promise<void> {
-    await this.expectToContainText('body', 'Account Deleted!');
+    await this.expectToContainText(this.body, 'Account Deleted!');
   }
 }

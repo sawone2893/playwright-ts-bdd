@@ -238,10 +238,10 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/testData/fileHandling.testdata.json` | In-memory upload payloads and generated download expectations |
 | `src/base/BasePage.ts` | Shared Playwright navigation, frame/window, action, wait, and assertion operations |
 | `src/pageObjectFactory/PageManager.ts` | Lazy access to the page objects |
-| `src/pages/AutomationExerciseAuthPage.ts` | AutomationExercise login, logout, and account actions |
-| `src/pages/AutomationExerciseProductsPage.ts` | Browse products, add products to cart, and open the cart |
-| `src/pages/AutomationExerciseCartPage.ts` | Cart line-item assertions and guest checkout prompt |
-| `src/pages/AutomationExerciseCheckoutPage.ts` | Address review, payment, and order confirmation |
+| `src/pages/AuthPage.ts` | AutomationExercise login, logout, and account actions |
+| `src/pages/ProductsPage.ts` | Browse products, add products to cart, and open the cart |
+| `src/pages/CartPage.ts` | Cart line-item assertions and guest checkout prompt |
+| `src/pages/CheckoutPage.ts` | Address review, payment, and order confirmation |
 | `src/pages/IframeSandboxPage.ts` | Single/nested iframe demo interactions |
 | `src/pages/WindowsDemoPage.ts` | Popup window demo interactions |
 | `src/pages/PracticeFormsPage.ts` | Form controls, date ranges, required-field checks, and length limits |

@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
 import { PracticeFormsPage } from '../pages/PracticeFormsPage';
-import { AutomationExerciseAuthPage } from '../pages/AutomationExerciseAuthPage';
-import { AutomationExerciseCartPage } from '../pages/AutomationExerciseCartPage';
-import { AutomationExerciseCheckoutPage } from '../pages/AutomationExerciseCheckoutPage';
-import { AutomationExerciseProductsPage } from '../pages/AutomationExerciseProductsPage';
+import { AuthPage } from '../pages/AuthPage';
+import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 import { FileHandlingPage } from '../pages/FileHandlingPage';
 import { IframeSandboxPage } from '../pages/IframeSandboxPage';
+import { ProductsPage } from '../pages/ProductsPage';
 import { SignUpPage } from '../pages/SignUpPage';
 import { WindowsDemoPage } from '../pages/WindowsDemoPage';
 import type { PageHolder } from '../support/page-holder';
@@ -13,10 +13,10 @@ import type { TestDataFixtures } from '../testData/test-data-fixtures';
 
 export class PageManager {
   private readonly holder: PageHolder;
-  private _automationExerciseAuthPage?: AutomationExerciseAuthPage;
-  private _automationExerciseCartPage?: AutomationExerciseCartPage;
-  private _automationExerciseCheckoutPage?: AutomationExerciseCheckoutPage;
-  private _automationExerciseProductsPage?: AutomationExerciseProductsPage;
+  private _authPage?: AuthPage;
+  private _cartPage?: CartPage;
+  private _checkoutPage?: CheckoutPage;
+  private _productsPage?: ProductsPage;
   private _iframeSandboxPage?: IframeSandboxPage;
   private _windowsDemoPage?: WindowsDemoPage;
   private _practiceFormsPage?: PracticeFormsPage;
@@ -36,32 +36,32 @@ export class PageManager {
 
   // --- Page Object Getters ---
 
-  get automationExerciseAuthPage(): AutomationExerciseAuthPage {
-    if (!this._automationExerciseAuthPage) {
-      this._automationExerciseAuthPage = new AutomationExerciseAuthPage(this.holder);
+  get authPage(): AuthPage {
+    if (!this._authPage) {
+      this._authPage = new AuthPage(this.holder);
     }
-    return this._automationExerciseAuthPage;
+    return this._authPage;
   }
 
-  get automationExerciseCartPage(): AutomationExerciseCartPage {
-    if (!this._automationExerciseCartPage) {
-      this._automationExerciseCartPage = new AutomationExerciseCartPage(this.holder);
+  get cartPage(): CartPage {
+    if (!this._cartPage) {
+      this._cartPage = new CartPage(this.holder);
     }
-    return this._automationExerciseCartPage;
+    return this._cartPage;
   }
 
-  get automationExerciseCheckoutPage(): AutomationExerciseCheckoutPage {
-    if (!this._automationExerciseCheckoutPage) {
-      this._automationExerciseCheckoutPage = new AutomationExerciseCheckoutPage(this.holder);
+  get checkoutPage(): CheckoutPage {
+    if (!this._checkoutPage) {
+      this._checkoutPage = new CheckoutPage(this.holder);
     }
-    return this._automationExerciseCheckoutPage;
+    return this._checkoutPage;
   }
 
-  get automationExerciseProductsPage(): AutomationExerciseProductsPage {
-    if (!this._automationExerciseProductsPage) {
-      this._automationExerciseProductsPage = new AutomationExerciseProductsPage(this.holder);
+  get productsPage(): ProductsPage {
+    if (!this._productsPage) {
+      this._productsPage = new ProductsPage(this.holder);
     }
-    return this._automationExerciseProductsPage;
+    return this._productsPage;
   }
 
   get iframeSandboxPage(): IframeSandboxPage {

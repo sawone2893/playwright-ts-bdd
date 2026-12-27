@@ -2,20 +2,20 @@
 
 For a complete per-file responsibility map, see [Framework file documentation](./docs/framework-file-documentation.md).
 
-An end-to-end automation framework using Playwright, TypeScript, and Cucumber. The examples cover SauceDemo login and checkout, a JSONPlaceholder user API, and browser iframe/window handling on external demo sites.
+An end-to-end automation framework using Playwright, TypeScript, and Cucumber. The examples cover AutomationExercise authentication and checkout, a JSONPlaceholder user API, and browser iframe/window handling on external demo sites.
 
 ## What is implemented
 
 | Area | Current examples |
 | --- | --- |
-| UI authentication | Valid login, invalid/missing credentials, and login-form visibility |
-| UI checkout | Add products to cart, provide shipping details, verify the order, and confirm checkout |
+| UI authentication | Register and log in, reject invalid/duplicate credentials, log out, and verify authentication forms |
+| UI checkout | Verify cart totals and guest checkout requirements; place an order with a registered account |
 | API | Read a JSONPlaceholder user and submit a user-creation request |
 | Browser capabilities | Edit a single iframe, inspect nested frames, and switch between a parent tab and popup |
 | Practice forms | Complete valid form controls, validate required fields and date ranges, and verify input limits |
 | File handling | Upload a single or multiple in-memory files and generate text/PDF downloads |
 
-The checkout and login examples use SauceDemo. The API example uses JSONPlaceholder. The practice-form and file-handling examples use `testautomationpractice.blogspot.com`. The iframe/window examples use `the-internet.herokuapp.com`. These are public demo services; a run needs network access and their availability is outside this repository's control. The `@visual` tag is not used by the framework: screenshot comparison is disabled until a page owner approves and maintains named baseline images.
+The authentication and checkout examples use AutomationExercise. The API example uses JSONPlaceholder. The practice-form and file-handling examples use `testautomationpractice.blogspot.com`. The iframe/window examples use `the-internet.herokuapp.com`. These are public demo services; a run needs network access and their availability is outside this repository's control. The `@visual` tag is not used by the framework: screenshot comparison is disabled until a page owner approves and maintains named baseline images.
 
 ## Architecture and conventions
 
@@ -238,9 +238,10 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/testData/fileHandling.testdata.json` | In-memory upload payloads and generated download expectations |
 | `src/base/BasePage.ts` | Shared Playwright navigation, frame/window, action, wait, and assertion operations |
 | `src/pageObjectFactory/PageManager.ts` | Lazy access to the page objects |
-| `src/pages/LoginPage.ts` | Login navigation, login action, and login assertions |
-| `src/pages/InventoryPage.ts` | Product selection, cart navigation, and checkout entry |
-| `src/pages/CheckoutPage.ts` | Shipping details, order overview, and confirmation |
+| `src/pages/AutomationExerciseAuthPage.ts` | AutomationExercise login, logout, and account actions |
+| `src/pages/AutomationExerciseProductsPage.ts` | Browse products, add products to cart, and open the cart |
+| `src/pages/AutomationExerciseCartPage.ts` | Cart line-item assertions and guest checkout prompt |
+| `src/pages/AutomationExerciseCheckoutPage.ts` | Address review, payment, and order confirmation |
 | `src/pages/IframeSandboxPage.ts` | Single/nested iframe demo interactions |
 | `src/pages/WindowsDemoPage.ts` | Popup window demo interactions |
 | `src/pages/PracticeFormsPage.ts` | Form controls, date ranges, required-field checks, and length limits |

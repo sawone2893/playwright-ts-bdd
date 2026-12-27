@@ -3,8 +3,11 @@ import { UiAssertions } from '../assertions/UiAssertions';
 import { config } from '../support/config';
 import { navigateWithTransientRetry } from '../support/navigation-retry';
 import type { PageHolder } from '../support/page-holder';
+import type { BaseActionOptions, BasePageActions, FileUpload } from './BasePageActions';
 
-export interface ActionOptions {
+export type { BaseActionOptions, FileUpload } from './BasePageActions';
+
+export interface ActionOptions extends BaseActionOptions {
   /**
    * Supports:
    * 1. Single frame selector string: 'iframe#parent'
@@ -15,7 +18,7 @@ export interface ActionOptions {
   timeout?: number;
 }
 
-export abstract class BasePage {
+export abstract class BasePage implements BasePageActions {
   protected readonly holder: PageHolder;
 
   constructor(holder: PageHolder) {
@@ -250,11 +253,18 @@ export abstract class BasePage {
 
   async setInputFiles(
     selector: string | Locator,
-    files: Parameters<Locator['setInputFiles']>[0],
+    files: FileUpload | FileUpload[],
     options?: ActionOptions,
   ): Promise<void> {
     const element = this.getLocator(selector, options);
-    await element.setInputFiles(files, { timeout: options?.timeout });
+    const playwrightFiles = (Array.isArray(files) ? files : [files]).map(
+      ({ name, mimeType, buffer }) => ({
+        name,
+        mimeType,
+        buffer: Buffer.from(buffer),
+      }),
+    );
+    await element.setInputFiles(playwrightFiles, { timeout: options?.timeout });
   }
 
   async getText(selector: string | Locator, options?: ActionOptions): Promise<string> {

@@ -104,4 +104,12 @@ export class SignUpPage extends BasePage {
   async verifyAccountCreated(expectedMessage: string): Promise<void> {
     await this.expectToContainText(this.accountCreatedMessage, expectedMessage);
   }
+
+  async continueToHomePage(): Promise<void> {
+    await this.click("[data-qa='continue-button']");
+  }
+
+  async verifyDuplicateEmailError(): Promise<void> {
+    await this.expectToContainText('body', 'Email Address already exist!');
+  }
 }

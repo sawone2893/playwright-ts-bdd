@@ -1,71 +1,78 @@
 import { type DataTable, Given, Then, When } from '@cucumber/cucumber';
-import type { ShippingInfo } from '../../../../src/pages/CheckoutPage';
+import type { CartItemExpectation } from '../../../../src/pages/AutomationExerciseCartPage';
+import type { PaymentDetails } from '../../../../src/pages/AutomationExerciseCheckoutPage';
 import type { CustomWorld } from '../../../../src/support/custom-world';
 
-Given('the user logs in with standard credentials', async function (this: CustomWorld) {
-  await this.pageManager!.loginPage.login('standard_user', 'secret_sauce');
-  await this.pageManager!.loginPage.verifyDashboardDisplayed();
+Given('the user opens the Automation Exercise products page', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseProductsPage.openProductsPage();
 });
 
 When(
-  'the user adds the following products to the cart:',
+  'the user adds these products to the cart:',
   async function (this: CustomWorld, dataTable: DataTable) {
-    // dataTable.hashes() returns: [{ productName: 'Sauce Labs Backpack' }, ...]
-    const items = dataTable.hashes();
-    for (const item of items) {
-      await this.pageManager!.inventoryPage.addProductToCart(item.productName);
+    const products = dataTable.hashes();
+    for (const product of products) {
+      await this.pageManager!.automationExerciseProductsPage.addProductToCart(product.productName);
     }
   },
 );
 
-When('the user opens the shopping cart', async function (this: CustomWorld) {
-  await this.pageManager!.inventoryPage.openCart();
+When('the user opens the Automation Exercise cart', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseProductsPage.openCart();
 });
 
 When('the user proceeds to checkout', async function (this: CustomWorld) {
-  await this.pageManager!.inventoryPage.proceedToCheckout();
+  await this.pageManager!.automationExerciseCartPage.proceedToCheckout();
 });
 
-When(
-  'the user fills in shipping information:',
-  async function (this: CustomWorld, dataTable: DataTable) {
-    const rawData = dataTable.rowsHash();
-
-    const shippingData: ShippingInfo = {
-      firstName: rawData['firstName'] ?? '',
-      lastName: rawData['lastName'] ?? '',
-      postalCode: rawData['postalCode'] ?? '',
-    };
-
-    await this.pageManager!.checkoutPage.fillShippingDetails(shippingData);
-  },
-);
-
-When('the user continues to the order summary', async function (this: CustomWorld) {
-  await this.pageManager!.checkoutPage.continueCheckout();
+When('the guest continues shopping', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseCartPage.continueShopping();
 });
 
-Then(
-  'the order overview should list the selected items:',
-  async function (this: CustomWorld, dataTable: DataTable) {
-    const expectedItems = dataTable.hashes();
+When('the user proceeds to payment', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseCheckoutPage.placeOrder();
+});
 
-    for (const item of expectedItems) {
-      await this.pageManager!.checkoutPage.verifyItemPresentInOverview(
-        item.productName,
-        item.quantity,
-      );
-    }
-  },
-);
+When('the user enters payment details:', async function (this: CustomWorld, dataTable: DataTable) {
+  const rawData = dataTable.rowsHash();
+  const paymentDetails: PaymentDetails = {
+    nameOnCard: rawData.nameOnCard ?? '',
+    cardNumber: rawData.cardNumber ?? '',
+    cvc: rawData.cvc ?? '',
+    expiryMonth: rawData.expiryMonth ?? '',
+    expiryYear: rawData.expiryYear ?? '',
+  };
+  await this.pageManager!.automationExerciseCheckoutPage.fillPaymentDetails(paymentDetails);
+});
 
-When('the user finishes the purchase', async function (this: CustomWorld) {
-  await this.pageManager!.checkoutPage.finishOrder();
+When('the user submits the payment', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseCheckoutPage.submitPayment();
 });
 
 Then(
-  'the order confirmation message {string} should be displayed',
-  async function (this: CustomWorld, message: string) {
-    await this.pageManager!.checkoutPage.verifyConfirmationHeader(message);
+  'the cart should show these item details:',
+  async function (this: CustomWorld, dataTable: DataTable) {
+    const items: CartItemExpectation[] = dataTable.hashes().map((item) => ({
+      productName: item.productName,
+      price: item.price,
+      quantity: item.quantity,
+      total: item.total,
+    }));
+    await this.pageManager!.automationExerciseCartPage.verifyItems(items);
   },
 );
+
+Then(
+  'the checkout page should prompt the guest to register or log in',
+  async function (this: CustomWorld) {
+    await this.pageManager!.automationExerciseCartPage.verifyGuestCheckoutPrompt();
+  },
+);
+
+Then('the delivery and invoice addresses should be displayed', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseCheckoutPage.verifyDeliveryAndInvoiceAddresses();
+});
+
+Then('the order confirmation should be displayed', async function (this: CustomWorld) {
+  await this.pageManager!.automationExerciseCheckoutPage.verifyOrderConfirmation();
+});

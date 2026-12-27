@@ -162,9 +162,18 @@ jobs:
         env:
           CUCUMBER_OUTCOME: ${{ steps.cucumber.outcome }}
         run: |
-          if [ "$CUCUMBER_OUTCOME" != "success" ]; then
-            echo "Cucumber test suite did not succeed (outcome: $CUCUMBER_OUTCOME)."
-            exit 1
+          status=0
+
+          if [ -s reports/cucumber-report.json ]; then
+            npm run verify:cucumber-report || status=1
+          else
+            echo "Cucumber JSON report was not found or is empty."
+            status=1
           fi
 
-          npm run verify:cucumber-report
+          if [ "$CUCUMBER_OUTCOME" != "success" ]; then
+            echo "Cucumber test suite did not succeed (outcome: $CUCUMBER_OUTCOME)."
+            status=1
+          fi
+
+          exit "$status"

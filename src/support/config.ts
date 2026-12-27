@@ -149,6 +149,7 @@ if (uiTimeout >= cucumberTimeout) {
 export interface AppConfig {
   env: Environment;
   baseUrl: string;
+  signupBaseUrl: string;
   automationPracticeUrl: string;
   apiBaseUrl: string;
   apiTimeout: number;
@@ -167,6 +168,7 @@ export interface AppConfig {
 export const config: AppConfig = {
   env: activeEnv,
   baseUrl: getString('BASE_URL', 'https://www.saucedemo.com'),
+  signupBaseUrl: getString('SIGNUP_BASE_URL', 'https://automationexercise.com'),
   automationPracticeUrl: getString(
     'AUTOMATION_PRACTICE_URL',
     'https://testautomationpractice.blogspot.com/',

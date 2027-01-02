@@ -49,6 +49,13 @@ export class CheckoutPage extends BasePage {
   }
 
   async verifyOrderConfirmation(): Promise<void> {
-    await this.expectToContainText(this.body, 'Your order has been confirmed!');
+    await this.expectToContainText(this.body, 'Congratulations! Your order has been confirmed!');
+  }
+
+  async downloadInvoice(): Promise<void> {
+    const fileName = await this.clickAndGetDownloadFilename("a:has-text('Download Invoice')");
+    if (!fileName.toLowerCase().includes('invoice')) {
+      throw new Error(`Expected an invoice download, received "${fileName}".`);
+    }
   }
 }

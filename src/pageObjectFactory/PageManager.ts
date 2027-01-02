@@ -3,7 +3,9 @@ import { PracticeFormsPage } from '../pages/PracticeFormsPage';
 import { AuthPage } from '../pages/AuthPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
+import { ContactUsPage } from '../pages/ContactUsPage';
 import { FileHandlingPage } from '../pages/FileHandlingPage';
+import { HomePage } from '../pages/HomePage';
 import { IframeSandboxPage } from '../pages/IframeSandboxPage';
 import { ProductsPage } from '../pages/ProductsPage';
 import { SignUpPage } from '../pages/SignUpPage';
@@ -16,6 +18,8 @@ export class PageManager {
   private _authPage?: AuthPage;
   private _cartPage?: CartPage;
   private _checkoutPage?: CheckoutPage;
+  private _contactUsPage?: ContactUsPage;
+  private _homePage?: HomePage;
   private _productsPage?: ProductsPage;
   private _iframeSandboxPage?: IframeSandboxPage;
   private _windowsDemoPage?: WindowsDemoPage;
@@ -55,6 +59,20 @@ export class PageManager {
       this._checkoutPage = new CheckoutPage(this.holder);
     }
     return this._checkoutPage;
+  }
+
+  get contactUsPage(): ContactUsPage {
+    if (!this._contactUsPage) {
+      this._contactUsPage = new ContactUsPage(this.holder);
+    }
+    return this._contactUsPage;
+  }
+
+  get homePage(): HomePage {
+    if (!this._homePage) {
+      this._homePage = new HomePage(this.holder);
+    }
+    return this._homePage;
   }
 
   get productsPage(): ProductsPage {

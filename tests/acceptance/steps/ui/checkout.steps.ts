@@ -25,6 +25,10 @@ When('the user proceeds to checkout', async function (this: CustomWorld) {
   await this.pageManager!.cartPage.proceedToCheckout();
 });
 
+When('the guest chooses to register or log in at checkout', async function (this: CustomWorld) {
+  await this.pageManager!.cartPage.chooseRegisterOrLoginAtCheckout();
+});
+
 When('the guest continues shopping', async function (this: CustomWorld) {
   await this.pageManager!.cartPage.continueShopping();
 });
@@ -47,6 +51,10 @@ When('the user enters payment details:', async function (this: CustomWorld, data
 
 When('the user submits the payment', async function (this: CustomWorld) {
   await this.pageManager!.checkoutPage.submitPayment();
+});
+
+When('the user downloads the order invoice', async function (this: CustomWorld) {
+  await this.pageManager!.checkoutPage.downloadInvoice();
 });
 
 Then(

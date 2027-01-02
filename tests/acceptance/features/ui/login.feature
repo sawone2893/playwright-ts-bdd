@@ -5,7 +5,7 @@ Feature: Automation Exercise authentication
   I want to sign in and out with valid credentials
   So that I can securely access my account
 
-  @smoke @positive
+  @tc01 @tc02 @tc04 @smoke @positive
   Scenario: A registered user can log in and delete their account
     Given a new Automation Exercise account is registered
     When the user logs out of Automation Exercise
@@ -15,13 +15,13 @@ Feature: Automation Exercise authentication
     When the user deletes the registered account
     Then the account deletion confirmation should be displayed
 
-  @negative
+  @tc03 @negative
   Scenario: Login rejects an unknown email and password
     Given the user opens the Automation Exercise login page
     When the user logs in with email "unknown-user@example.invalid" and password "invalid-password"
     Then the Automation Exercise login error should contain "Your email or password is incorrect!"
 
-  @negative
+  @tc05 @negative
   Scenario: Signup rejects an email that is already registered
     Given a new Automation Exercise account is registered
     When the user logs out of Automation Exercise

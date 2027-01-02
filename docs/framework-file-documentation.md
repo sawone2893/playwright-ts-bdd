@@ -42,18 +42,19 @@ This guide describes the maintained implementation of the Playwright, TypeScript
 
 Precedence is: optional `env/.env`, selected `env/.env.<ENV>`, then process environment. `ENV` itself is read only from the process and defaults to `qa`.
 
-`AUTOMATION_PRACTICE_URL` is an additional typed setting used by practice-form and file-handling page objects. The code fallback is `https://testautomationpractice.blogspot.com/`.
+`SIGNUP_BASE_URL` is used by AutomationExercise account, product, contact, cart, and home page objects; its code fallback is `https://automationexercise.com`. The checked-in environment profiles leave it unset. `AUTOMATION_PRACTICE_URL` is used by practice-form and file-handling page objects; its code fallback is `https://testautomationpractice.blogspot.com/`. `BASE_URL` defaults to SauceDemo but is not used by current page objects.
 
 ## Gherkin feature specifications
 
 | File | Purpose |
 | --- | --- |
 | `tests/acceptance/features/ui/login.feature` | Covers AutomationExercise registered-user login/logout/account deletion, invalid login, duplicate-email signup, and login/signup form visibility. |
-| `tests/acceptance/features/ui/checkout.feature` | Covers AutomationExercise cart totals, guest checkout gating, registered-user address review, payment, order confirmation, and account deletion. |
-| `tests/acceptance/features/ui/contact_and_test_cases.feature` | Covers contact-form submission and navigation to the published test-case page. |
-| `tests/acceptance/features/ui/products.feature` | Covers product listing/details, search, category and brand filters, and reviews. |
-| `tests/acceptance/features/ui/shopping_cart.feature` | Covers cart totals, custom quantity, removal, login persistence, subscriptions, and recommended items. |
-| `tests/acceptance/features/ui/home_page.feature` | Covers home-page subscription and both scroll-up behaviors. |
+| `tests/acceptance/features/ui/user_sign_up.feature` | Covers successful account registration with personal, account, and address details using a scenario outline. |
+| `tests/acceptance/features/ui/checkout.feature` | Covers guest checkout gating, registered-user address review, payments, order confirmation, account cleanup, and invoice download. |
+| `tests/acceptance/features/ui/contact_and_test_cases.feature` | Covers Contact Us form submission with an attachment and navigation to the published test-case page. |
+| `tests/acceptance/features/ui/products.feature` | Covers product listing/details, search, category and brand filters, and product reviews. |
+| `tests/acceptance/features/ui/shopping_cart.feature` | Covers cart totals, custom quantity, removal, login persistence, cart subscriptions, and recommended products. |
+| `tests/acceptance/features/ui/home_page.feature` | Covers home-page subscription and scroll-to-top behavior with and without the arrow control. |
 | `tests/acceptance/features/api/user_api.feature` | Defines JSONPlaceholder user retrieval and creation behavior. |
 | `tests/acceptance/features/ui/iframe_demo.feature` | Defines single-iframe editing and nested-frame text verification. |
 | `tests/acceptance/features/ui/windows_demo.feature` | Defines popup-tab opening, switching, closing, and parent-tab return behavior. |
@@ -65,6 +66,7 @@ Precedence is: optional `env/.env`, selected `env/.env.<ENV>`, then process envi
 | File | Purpose |
 | --- | --- |
 | `tests/acceptance/steps/ui/login.steps.ts` | Maps login phrases to navigation, credential entry, and login assertions. |
+| `tests/acceptance/steps/ui/user_sign_up.step.ts` | Maps registration phrases and Gherkin data tables to account and address form actions. |
 | `tests/acceptance/steps/ui/home_page.steps.ts` | Maps home-page subscription and scroll phrases to page-object actions. |
 | `tests/acceptance/steps/ui/contact_and_test_cases.steps.ts` | Maps Contact Us and test-case page phrases to page-object actions. |
 | `tests/acceptance/steps/ui/products.steps.ts` | Maps product discovery, category, brand, and review phrases to page objects. |
@@ -99,11 +101,12 @@ Page classes keep selector definitions in class-level fields and pass those fiel
 | `src/pageObjectFactory/PageManager.ts` | Lazily creates all page objects and supplies a shared active-page holder plus typed test data. |
 | `src/support/page-holder.ts` | Defines the mutable active-page reference used after tab/window changes. |
 | `src/pages/AuthPage.ts` | Encapsulates AutomationExercise login, logout, account deletion, and authentication form assertions. |
+| `src/pages/SignUpPage.ts` | Encapsulates AutomationExercise registration form submission, account details, address details, and duplicate-email validation. |
 | `src/pages/HomePage.ts` | Encapsulates AutomationExercise home, test-case, recommendation, subscription, and scroll operations. |
 | `src/pages/ContactUsPage.ts` | Encapsulates Contact Us form validation, attachment upload, submission confirmation, and return navigation. |
-| `src/pages/ProductsPage.ts` | Opens AutomationExercise products, adds products to the cart, and opens the cart. |
-| `src/pages/CartPage.ts` | Verifies cart line details and the guest checkout registration/login prompt. |
-| `src/pages/CheckoutPage.ts` | Verifies delivery/invoice addresses and performs payment/order confirmation. |
+| `src/pages/ProductsPage.ts` | Encapsulates product listing/details, search, category/brand navigation, reviews, quantity, and cart addition. |
+| `src/pages/CartPage.ts` | Encapsulates cart item/quantity/removal checks, subscription, and guest checkout registration/login behavior. |
+| `src/pages/CheckoutPage.ts` | Verifies delivery/invoice addresses, submits payment, checks order confirmation, and verifies invoice download. |
 | `src/pages/IframeSandboxPage.ts` | Encapsulates single and nested iframe interactions. |
 | `src/pages/WindowsDemoPage.ts` | Encapsulates popup-tab behavior. |
 | `src/pages/PracticeFormsPage.ts` | Encapsulates practice-site form controls, date ranges, required validation, and length limits. |
@@ -125,11 +128,11 @@ Page classes keep selector definitions in class-level fields and pass those fiel
 | File | Purpose |
 | --- | --- |
 | `src/support/custom-world.ts` | Defines scenario-scoped browser, context, page, page-manager, API context, API manager, response, and test data. |
-| `src/support/hooks.ts` | Creates tag-selected resources, starts tracing, sets timeouts, captures artifacts, records retries, and cleans up. |
+| `src/support/hooks.ts` | Creates tag-selected resources, starts tracing when enabled, sets timeouts, captures artifacts, records retries, and cleans up. |
 | `src/support/browser-factory.ts` | Launches Chromium, Firefox, or WebKit and creates desktop/device context options plus optional video recording. |
 | `src/support/scenario-resources.ts` | Resolves whether a scenario needs browser and/or API resources from tags. |
 | `src/support/artifact-naming.ts` | Builds collision-resistant screenshot, trace, and video names. |
-| `src/support/scenario-artifacts.ts` | Captures/attaches screenshots, traces, API response text, and passing/failing videos. |
+| `src/support/scenario-artifacts.ts` | Captures/attaches failure screenshots, enabled traces and API response text; retains failed videos and removes passing videos. |
 | `src/support/navigation-retry.ts` | Retries recognized transient navigation network failures once and logs structured retry events. |
 | `src/support/retry-metrics.ts` | Writes run-specific retry JSONL records and calculates retry metrics. |
 | `src/support/teardown-actions.ts` | Runs cleanup operations independently and aggregates failures. |

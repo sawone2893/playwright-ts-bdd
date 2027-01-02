@@ -2,14 +2,16 @@
 
 For a complete per-file responsibility map, see [Framework file documentation](./docs/framework-file-documentation.md).
 
-An end-to-end automation framework using Playwright, TypeScript, and Cucumber. The examples cover AutomationExercise authentication and checkout, a JSONPlaceholder user API, and browser iframe/window handling on external demo sites.
+An end-to-end automation framework using Playwright, TypeScript, and Cucumber. It covers the 26 published AutomationExercise test cases, JSONPlaceholder user API examples, and browser iframe/window, form, and file-handling examples on external demo sites.
 
 ## What is implemented
 
 | Area | Current examples |
 | --- | --- |
-| UI authentication | Register and log in, reject invalid/duplicate credentials, log out, and verify authentication forms |
-| UI checkout | Verify cart totals and guest checkout requirements; place an order with a registered account |
+| AutomationExercise accounts | Register accounts, log in/out, reject invalid and duplicate credentials, and delete accounts |
+| AutomationExercise contact and home | Submit the Contact Us form with an attachment, open the published test-case page, subscribe, and verify scroll behavior |
+| AutomationExercise products and cart | Browse/search products, filter categories/brands, submit a review, manage cart quantities/items, subscribe, and add recommendations |
+| AutomationExercise checkout | Verify cart totals and guest checkout requirements; register or log in, review addresses, pay, confirm orders, and download invoices |
 | API | Read a JSONPlaceholder user and submit a user-creation request |
 | Browser capabilities | Edit a single iframe, inspect nested frames, and switch between a parent tab and popup |
 | Practice forms | Complete valid form controls, validate required fields and date ranges, and verify input limits |
@@ -45,20 +47,20 @@ Keep feature files and their step definitions aligned by capability. Keep reusab
 ### Gherkin and step definitions
 
 - Feature specifications live under `tests/acceptance/features/`; their step implementations are grouped by area under `tests/acceptance/steps/`.
-- Scenarios use behavior-focused Given/When/Then steps. The login feature uses a Scenario Outline for credential variations, and checkout uses data tables for products, shipping information, and expected order items.
-- Current tags include `@api`, `@api-only`, `@auth`, `@checkout`, `@download`, `@e2e`, `@file-handling`, `@forms`, `@iframe`, `@negative`, `@positive`, `@practice`, `@regression`, `@smoke`, `@ui`, `@upload`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
+- Scenarios use behavior-focused Given/When/Then steps. Registration uses a Scenario Outline; checkout uses data tables for products, payment details, and expected cart items.
+- Current tags include `@tc01` through `@tc26` for published AutomationExercise case traceability, plus `@api`, `@api-only`, `@auth`, `@checkout`, `@download`, `@e2e`, `@file-handling`, `@forms`, `@iframe`, `@negative`, `@positive`, `@practice`, `@regression`, `@smoke`, `@ui`, `@upload`, and `@windows`. Use `@api` for API scenarios, including hybrid UI/API scenarios; add `@api-only` when the scenario does not need a browser.
 - Retries are limited to scenarios explicitly tagged `@flaky`; non-flaky scenarios are never retried. Failed attempts scheduled for retry are recorded in a run-specific `reports/cucumber-retries-<run-id>.jsonl` file. CI reports the retry rate and fails the run if any scenario needed a retry, so a retry-pass is not treated as clean.
 
 ### Scenario state and lifecycle
 
 - `CustomWorld` holds scenario-scoped browser, context, page, page manager, API context, API manager, and last API response references.
 - Cucumber hooks launch a browser lazily once per worker when the first browser-backed scenario runs. Scenarios tagged `@api` get a fresh API request context and browser context/page, supporting hybrid UI/API tests. Scenarios tagged `@api-only` get an API context but no browser; scenarios without either API tag do not create an API context.
-- Each UI context starts Playwright tracing. On failure, the hooks save a trace and screenshot, retain and attach the video, and attach the last API response body when available. Artifact names include feature, scenario, and attempt identities to avoid collisions. Artifact errors are reported after scenario resources have been closed.
+- When enabled, each UI context starts Playwright tracing. On failure, hooks capture a screenshot, save a trace when tracing is enabled, retain and attach the video when recording is enabled, and attach the last API response body when available. Artifact names include feature, scenario, and attempt identities to avoid collisions. Artifact errors are reported after scenario resources have been closed.
 - Cucumber's step/hook budget comes from `TIMEOUT` (60,000 ms fallback). UI actions, navigation, and assertions share `UI_TIMEOUT` (15,000 ms fallback), which must be lower than `TIMEOUT`; per-call overrides are available and should remain within the step budget. API requests use `API_TIMEOUT` (15,000 ms fallback).
 
 ### UI page layer
 
-- `BasePage` centralizes navigation, common locator actions, state assertions, frame resolution, and window/tab operations. Actions can target a page or a single/nested frame.
+- `BasePage` implements the shared `IActions` contract and centralizes navigation, common locator actions, state assertions, scrolling, page waits, dialog handling, frame resolution, and window/tab operations. Actions can target a page or a single/nested frame; Playwright-specific locator and frame support remains in `BasePage`.
 - Concrete page objects keep page-specific selectors and workflows. `PageManager` creates those objects lazily and shares a mutable `PageHolder`; updating the holder when switching tabs makes existing page objects use the active tab.
 - `UiAssertions` wraps Playwright assertions for elements and pages. Prefer these helpers or Playwright's built-in locator assertions over fixed sleeps.
 
@@ -78,8 +80,8 @@ The currently checked-in `env/.env.*` files are tracked by Git. The `.gitignore`
 | Setting | Meaning | Code fallback / validation |
 | --- | --- | --- |
 | `ENV` | Selects the environment file; read from the process only | `qa`; one of `dev`, `qa`, `staging`, `prod`, `local` |
-| `BASE_URL` | UI application base URL | `https://www.saucedemo.com` |
-| `SIGNUP_BASE_URL` | Account registration site base URL | `https://automationexercise.com` |
+| `BASE_URL` | Legacy UI base URL; current page objects do not use it | `https://www.saucedemo.com` |
+| `SIGNUP_BASE_URL` | AutomationExercise base URL used by account, product, contact, cart, and home page objects | `https://automationexercise.com` |
 | `AUTOMATION_PRACTICE_URL` | Practice forms and file-handling site base URL | `https://testautomationpractice.blogspot.com/` |
 | `API_BASE_URL` | API request base URL | `https://jsonplaceholder.typicode.com` |
 | `API_TIMEOUT` | API request timeout in milliseconds | `15000`; positive integer |
@@ -189,9 +191,8 @@ The GitHub Actions workflow in `.github/workflows/e2e-pipeline.yml` runs static 
 | `.vscode/launch.json` | Debug current feature or current scenario line using the `single` profile |
 | `.vscode/settings.json` | Cucumber extension feature/glue patterns and editor parameter types |
 | `LICENSE` | Apache License 2.0 text; package metadata declares `Apache-2.0` |
-| `BDD Framework Masterclass.html` | Standalone BDD masterclass/instructor guide |
-| `playwright_cucumber_framework_dashboard.html` | Standalone framework dashboard/reference page |
-| `playwright_cucumber_framework_comprehensive_hub.html` | Standalone comprehensive framework hub/reference page |
+| `docs/FrameworkDetails.html` | Interactive architecture, configuration, commands, coverage, and maintenance handbook |
+| `docs/framework-file-documentation.md` | Per-file implementation responsibility map |
 
 ### Environment files
 
@@ -210,7 +211,8 @@ These files contain application settings only; do not put the `ENV` selector in 
 | File | Coverage | Step definitions |
 | --- | --- | --- |
 | `tests/acceptance/features/ui/login.feature` | Login success, negative credential cases, and form visibility | `tests/acceptance/steps/ui/login.steps.ts` |
-| `tests/acceptance/features/ui/checkout.feature` | Multi-item purchase and checkout confirmation | `tests/acceptance/steps/ui/checkout.steps.ts` |
+| `tests/acceptance/features/ui/user_sign_up.feature` | Successful account registration with personal, account, and address details | `tests/acceptance/steps/ui/user_sign_up.step.ts` |
+| `tests/acceptance/features/ui/checkout.feature` | Guest/registered checkout, payment, order confirmation, and invoice download | `tests/acceptance/steps/ui/checkout.steps.ts` |
 | `tests/acceptance/features/ui/contact_and_test_cases.feature` | Contact form and published test-cases page | `tests/acceptance/steps/ui/contact_and_test_cases.steps.ts` |
 | `tests/acceptance/features/ui/products.feature` | Product details, search, categories, brands, and reviews | `tests/acceptance/steps/ui/products.steps.ts` |
 | `tests/acceptance/features/ui/shopping_cart.feature` | Cart contents, quantity, removal, persistence, subscriptions, and recommendations | `tests/acceptance/steps/ui/shopping_cart.steps.ts` |
@@ -241,8 +243,10 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/testData/practiceForms.testdata.json` | Practice-form input values, date values, and validation expectations |
 | `src/testData/fileHandling.testdata.json` | In-memory upload payloads and generated download expectations |
 | `src/base/BasePage.ts` | Shared Playwright navigation, frame/window, action, wait, and assertion operations |
+| `src/base/IActions.ts` | Shared driver-neutral UI action contract implemented by `BasePage` |
 | `src/pageObjectFactory/PageManager.ts` | Lazy access to the page objects |
 | `src/pages/AuthPage.ts` | AutomationExercise login, logout, and account actions |
+| `src/pages/SignUpPage.ts` | AutomationExercise registration form and account creation |
 | `src/pages/HomePage.ts` | AutomationExercise home, test cases, recommendations, subscription, and scroll actions |
 | `src/pages/ContactUsPage.ts` | Contact form interaction, attachment upload, confirmation, and return navigation |
 | `src/pages/ProductsPage.ts` | Browse products, add products to cart, and open the cart |
@@ -259,6 +263,7 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/api/models/user.model.ts` | User request and response TypeScript interfaces |
 | `src/api/services/UserService.ts` | User API endpoints |
 | `tests/acceptance/steps/ui/login.steps.ts` | Login Gherkin step bindings |
+| `tests/acceptance/steps/ui/user_sign_up.step.ts` | Registration Gherkin step bindings |
 | `tests/acceptance/steps/ui/home_page.steps.ts` | Home-page subscription and scroll step bindings |
 | `tests/acceptance/steps/ui/contact_and_test_cases.steps.ts` | Contact form and test-cases page step bindings |
 | `tests/acceptance/steps/ui/products.steps.ts` | Product discovery, category, brand, and review step bindings |

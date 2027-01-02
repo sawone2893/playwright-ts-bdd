@@ -1,4 +1,4 @@
-import type { BrowserContext, FrameLocator, Locator, Page } from '@playwright/test';
+import type { BrowserContext, Dialog, FrameLocator, Locator, Page } from '@playwright/test';
 import { UiAssertions } from '../assertions/UiAssertions';
 import { config } from '../support/config';
 import { navigateWithTransientRetry } from '../support/navigation-retry';
@@ -479,6 +479,47 @@ export abstract class BasePage implements IActions {
       expectedSubstring,
       timeout,
     );
+  }
+
+  async scrollToElement(selector: string): Promise<void> {
+    await this.getLocator(selector).scrollIntoViewIfNeeded({ timeout: config.uiTimeout });
+  }
+
+  async scrollToTop(): Promise<void> {
+    await this.page.evaluate(() => window.scrollTo(0, 0));
+    await this.page.waitForFunction(() => window.scrollY < 10, undefined, {
+      timeout: config.uiTimeout,
+    });
+  }
+
+  async getVerticalScrollPosition(): Promise<number> {
+    return await this.page.evaluate(() => window.scrollY);
+  }
+
+  async waitForPageLoad(): Promise<void> {
+    await this.page.waitForLoadState('load', { timeout: config.uiTimeout });
+  }
+
+  async waitForPageScrollToTop(): Promise<void> {
+    await this.page.waitForFunction(() => window.scrollY < 10, undefined, {
+      timeout: config.uiTimeout,
+    });
+  }
+
+  async clickAndAcceptDialogIfPresent(selector: string): Promise<void> {
+    let dialogAccepted: Promise<void> | undefined;
+    const handleDialog = (dialog: Dialog): void => {
+      dialogAccepted = dialog.accept();
+    };
+
+    this.page.on('dialog', handleDialog);
+    try {
+      await this.click(selector);
+    } finally {
+      this.page.off('dialog', handleDialog);
+    }
+
+    await dialogAccepted;
   }
 
   // --- Explicit Wait Utils ---

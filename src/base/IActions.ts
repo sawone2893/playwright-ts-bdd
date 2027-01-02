@@ -24,6 +24,9 @@ export interface IActions {
   reload(): Promise<void>;
   bringToFront(): Promise<void>;
   closeWindow(): Promise<void>;
+  switchToWindow(identifier: string | RegExp): Promise<void>;
+  switchToWindowByIndex(index: number): Promise<void>;
+  closeActiveWindowAndSwitchToParent(): Promise<void>;
 
   write(
     selector: string,
@@ -105,9 +108,16 @@ export interface IActions {
     expectedSubstring: string | RegExp,
     timeout?: number,
   ): Promise<void>;
+  scrollToElement(selector: string): Promise<void>;
+  scrollToTop(): Promise<void>;
+  getVerticalScrollPosition(): Promise<number>;
+  waitForPageLoad(): Promise<void>;
+  waitForPageScrollToTop(): Promise<void>;
+  clickAndAcceptDialogIfPresent(selector: string): Promise<void>;
   waitForElementState(
     selector: string,
     state: 'attached' | 'detached' | 'visible' | 'hidden',
     timeout?: number,
   ): Promise<void>;
+  waitForPageNetworkIdle(): Promise<void>;
 }

@@ -32,6 +32,9 @@ export class SignUpPage extends BasePage {
   private readonly nameInput = "[data-qa='signup-name']";
   private readonly emailInput = "[data-qa='signup-email']";
   private readonly signUpButton = "[data-qa='signup-button']";
+  private readonly birthDaySelect = '#days';
+  private readonly birthMonthSelect = '#months';
+  private readonly birthYearSelect = '#years';
   private readonly accountPasswordInput = "[data-qa='password']";
   private readonly firstNameInput = "[data-qa='first_name']";
   private readonly lastNameInput = "[data-qa='last_name']";
@@ -45,6 +48,12 @@ export class SignUpPage extends BasePage {
   private readonly mobileNumberInput = "[data-qa='mobile_number']";
   private readonly createAccountButton = "[data-qa='create-account']";
   private readonly accountCreatedMessage = '#form p:first-of-type';
+  private readonly maleRadio = '#id_gender1';
+  private readonly femaleRadio = '#id_gender2';
+  private readonly newsletterCheckbox = '#newsletter';
+  private readonly specialOffersCheckbox = '#optin';
+  private readonly continueButton = "[data-qa='continue-button']";
+  private readonly body = 'body';
 
   constructor(holder: PageHolder) {
     super(holder);
@@ -52,6 +61,12 @@ export class SignUpPage extends BasePage {
 
   async openSignUpForm(): Promise<void> {
     await this.goto(new URL('/login', config.signupBaseUrl).toString());
+  }
+
+  async verifySignupFormVisible(): Promise<void> {
+    await this.expectToBeVisible(this.nameInput);
+    await this.expectToBeVisible(this.emailInput);
+    await this.expectToBeVisible(this.signUpButton);
   }
 
   async fillSignUpDetails(details: SignUpDetails): Promise<void> {
@@ -68,19 +83,21 @@ export class SignUpPage extends BasePage {
   }
 
   async fillAccountDetails(details: AccountDetails): Promise<void> {
-    await this.click(details.title.toLowerCase().startsWith('mr') ? '#id_gender1' : '#id_gender2');
+    await this.click(
+      details.title.toLowerCase().startsWith('mr') ? this.maleRadio : this.femaleRadio,
+    );
     await this.type(this.accountPasswordInput, details.password);
 
     const [year, month, day] = details.dateOfBirth.split('-');
-    await this.page.selectOption('#days', day?.replace(/^0/, '') ?? '');
-    await this.page.selectOption('#months', String(Number(month)));
-    await this.page.selectOption('#years', year ?? '');
+    await this.selectDropdownByValue(this.birthDaySelect, day?.replace(/^0/, '') ?? '');
+    await this.selectDropdownByValue(this.birthMonthSelect, String(Number(month)));
+    await this.selectDropdownByValue(this.birthYearSelect, year ?? '');
 
     if (details.newsletter) {
-      await this.check('#newsletter');
+      await this.check(this.newsletterCheckbox);
     }
     if (details.specialOffers) {
-      await this.check('#optin');
+      await this.check(this.specialOffersCheckbox);
     }
   }
 
@@ -103,5 +120,13 @@ export class SignUpPage extends BasePage {
 
   async verifyAccountCreated(expectedMessage: string): Promise<void> {
     await this.expectToContainText(this.accountCreatedMessage, expectedMessage);
+  }
+
+  async continueToHomePage(): Promise<void> {
+    await this.click(this.continueButton);
+  }
+
+  async verifyDuplicateEmailError(): Promise<void> {
+    await this.expectToContainText(this.body, 'Email Address already exist!');
   }
 }

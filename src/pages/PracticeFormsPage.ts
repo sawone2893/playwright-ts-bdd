@@ -19,6 +19,11 @@ export class PracticeFormsPage extends BasePage {
   private readonly rangeEndInput = '#end-date';
   private readonly submitResult = '#result';
   private readonly phoneMaxLengthAttribute = 'maxlength';
+  private readonly radioOptionSelector = (optionId: string): string => `#${optionId}`;
+  private readonly weekdayCheckboxSelector = (weekdayId: string): string => `#${weekdayId}`;
+  private readonly calendarDayLinkSelector = (day: string): string =>
+    `${this.calendarDayLinks}[data-date="${day}"]`;
+  private readonly submitButtonName = 'Submit';
 
   constructor(
     holder: PageHolder,
@@ -37,10 +42,10 @@ export class PracticeFormsPage extends BasePage {
     await this.write(this.emailInput, data.email);
     await this.write(this.phoneInput, data.phone);
     await this.write(this.addressInput, data.address);
-    await this.check(this.radioOption(data.gender));
+    await this.check(this.radioOptionSelector(data.gender));
 
     for (const weekday of data.weekdays) {
-      await this.check(this.weekdayCheckbox(weekday));
+      await this.check(this.weekdayCheckboxSelector(weekday));
     }
 
     await this.selectDropdownByLabel(this.countrySelect, data.country.label);
@@ -54,7 +59,7 @@ export class PracticeFormsPage extends BasePage {
     );
     await this.write(this.datepickerInput, data.datepickerText);
     await this.click(this.readonlyDateInput);
-    await this.click(this.calendarDayLinksFor(data.calendarDayToSelect));
+    await this.click(this.calendarDayLinkSelector(data.calendarDayToSelect));
     await this.write(this.rangeStartInput, data.dateRange.start);
     await this.write(this.rangeEndInput, data.dateRange.end);
     await this.submitForm();
@@ -66,10 +71,10 @@ export class PracticeFormsPage extends BasePage {
     await this.expectToHaveValue(this.emailInput, data.email);
     await this.expectToHaveValue(this.phoneInput, data.phone);
     await this.expectToHaveValue(this.addressInput, data.address);
-    await this.expectToBeChecked(this.radioOption(data.gender));
+    await this.expectToBeChecked(this.radioOptionSelector(data.gender));
 
     for (const weekday of data.weekdays) {
-      await this.expectToBeChecked(this.weekdayCheckbox(weekday));
+      await this.expectToBeChecked(this.weekdayCheckboxSelector(weekday));
     }
 
     await this.expectToHaveValue(this.countrySelect, data.country.value);
@@ -90,10 +95,7 @@ export class PracticeFormsPage extends BasePage {
 
   async verifyNameRequiredWhenEmpty(): Promise<void> {
     await this.expectToHaveJSProperty(this.nameInput, 'required', true);
-    const isValid = await this.page
-      .locator(this.nameInput)
-      .evaluate((element: HTMLInputElement) => element.validity.valid);
-    if (isValid) {
+    if (await this.isInputValid(this.nameInput)) {
       throw new Error('Expected the empty required name field to be invalid.');
     }
   }
@@ -128,19 +130,7 @@ export class PracticeFormsPage extends BasePage {
     );
   }
 
-  private radioOption(optionId: string): string {
-    return `#${optionId}`;
-  }
-
-  private weekdayCheckbox(weekdayId: string): string {
-    return `#${weekdayId}`;
-  }
-
-  private calendarDayLinksFor(day: string): string {
-    return `${this.calendarDayLinks}[data-date="${day}"]`;
-  }
-
   private async submitForm(): Promise<void> {
-    await this.click(this.page.getByRole('button', { name: 'Submit' }).first());
+    await this.clickButtonByName(this.submitButtonName);
   }
 }

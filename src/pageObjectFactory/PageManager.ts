@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test';
-import { CheckoutPage } from '../pages/CheckoutPage';
 import { PracticeFormsPage } from '../pages/PracticeFormsPage';
+import { AuthPage } from '../pages/AuthPage';
+import { CartPage } from '../pages/CartPage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 import { FileHandlingPage } from '../pages/FileHandlingPage';
 import { IframeSandboxPage } from '../pages/IframeSandboxPage';
-import { InventoryPage } from '../pages/InventoryPage';
-import { LoginPage } from '../pages/LoginPage';
+import { ProductsPage } from '../pages/ProductsPage';
 import { SignUpPage } from '../pages/SignUpPage';
 import { WindowsDemoPage } from '../pages/WindowsDemoPage';
 import type { PageHolder } from '../support/page-holder';
@@ -12,9 +13,10 @@ import type { TestDataFixtures } from '../testData/test-data-fixtures';
 
 export class PageManager {
   private readonly holder: PageHolder;
-  private _loginPage?: LoginPage;
-  private _inventoryPage?: InventoryPage;
+  private _authPage?: AuthPage;
+  private _cartPage?: CartPage;
   private _checkoutPage?: CheckoutPage;
+  private _productsPage?: ProductsPage;
   private _iframeSandboxPage?: IframeSandboxPage;
   private _windowsDemoPage?: WindowsDemoPage;
   private _practiceFormsPage?: PracticeFormsPage;
@@ -34,18 +36,18 @@ export class PageManager {
 
   // --- Page Object Getters ---
 
-  get loginPage(): LoginPage {
-    if (!this._loginPage) {
-      this._loginPage = new LoginPage(this.holder);
+  get authPage(): AuthPage {
+    if (!this._authPage) {
+      this._authPage = new AuthPage(this.holder);
     }
-    return this._loginPage;
+    return this._authPage;
   }
 
-  get inventoryPage(): InventoryPage {
-    if (!this._inventoryPage) {
-      this._inventoryPage = new InventoryPage(this.holder);
+  get cartPage(): CartPage {
+    if (!this._cartPage) {
+      this._cartPage = new CartPage(this.holder);
     }
-    return this._inventoryPage;
+    return this._cartPage;
   }
 
   get checkoutPage(): CheckoutPage {
@@ -53,6 +55,13 @@ export class PageManager {
       this._checkoutPage = new CheckoutPage(this.holder);
     }
     return this._checkoutPage;
+  }
+
+  get productsPage(): ProductsPage {
+    if (!this._productsPage) {
+      this._productsPage = new ProductsPage(this.holder);
+    }
+    return this._productsPage;
   }
 
   get iframeSandboxPage(): IframeSandboxPage {

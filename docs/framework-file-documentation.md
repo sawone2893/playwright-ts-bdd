@@ -11,6 +11,8 @@ This guide describes the maintained implementation of the Playwright, TypeScript
 5. Page objects reuse `src/base/BasePage.ts`; API services reuse `src/api/core/BaseApiClient.ts`.
 6. Hooks capture failure evidence, record retry attempts, and close scenario resources independently.
 
+`BasePageActions` defines the common UI contract using string selectors and tool-independent options, including named-button clicks, text-matched container interactions and assertions, file selection inspection, form-control validity, and download filename retrieval. `BasePage` implements that contract and keeps Playwright-specific capabilities such as frame resolution, locator objects, and browser event handling behind the adapter. A future WebdriverIO adapter can implement the same contract without exposing Playwright types. Existing page objects that pass Playwright locator instances will need to use string selectors to depend only on this contract.
+
 ## Project and tooling files
 
 | File | Purpose |
@@ -46,8 +48,8 @@ Precedence is: optional `env/.env`, selected `env/.env.<ENV>`, then process envi
 
 | File | Purpose |
 | --- | --- |
-| `tests/acceptance/features/ui/login.feature` | Defines successful login, invalid/missing credentials, locked-out login, and form visibility. |
-| `tests/acceptance/features/ui/checkout.feature` | Defines login, multi-item cart, shipping, order summary, purchase, and confirmation behavior. |
+| `tests/acceptance/features/ui/login.feature` | Covers AutomationExercise registered-user login/logout/account deletion, invalid login, duplicate-email signup, and login/signup form visibility. |
+| `tests/acceptance/features/ui/checkout.feature` | Covers AutomationExercise cart totals, guest checkout gating, registered-user address review, payment, order confirmation, and account deletion. |
 | `tests/acceptance/features/api/user_api.feature` | Defines JSONPlaceholder user retrieval and creation behavior. |
 | `tests/acceptance/features/ui/iframe_demo.feature` | Defines single-iframe editing and nested-frame text verification. |
 | `tests/acceptance/features/ui/windows_demo.feature` | Defines popup-tab opening, switching, closing, and parent-tab return behavior. |
@@ -80,14 +82,18 @@ The Cucumber `Before` hook assigns `testDataFixtures` to each scenario World. Pa
 
 ## UI base and page-object layer
 
+Page classes keep selector definitions in class-level fields and pass those fields to the shared page actions from interaction methods. Do not define selectors inline in interaction methods or access Playwright `Page`/`Locator` APIs directly from page classes.
+
 | File | Purpose |
 | --- | --- |
-| `src/base/BasePage.ts` | Provides navigation, retrying goto, window/tab switching, frame resolution, locator actions, waits, and assertion helpers. |
+| `src/base/BasePage.ts` | Provides navigation, retrying goto, window/tab switching, frame resolution, locator actions, file/download helpers, form-control validity, waits, and assertion helpers. |
+| `src/base/BasePageActions.ts` | Declares driver-neutral UI operations, including named-button and text-matched container actions, file-selection and download results, plus shared options and file-upload input types for base-page implementations. |
 | `src/pageObjectFactory/PageManager.ts` | Lazily creates all page objects and supplies a shared active-page holder plus typed test data. |
 | `src/support/page-holder.ts` | Defines the mutable active-page reference used after tab/window changes. |
-| `src/pages/LoginPage.ts` | Encapsulates SauceDemo login selectors and login/dashboard/error workflows. |
-| `src/pages/InventoryPage.ts` | Encapsulates inventory selection, cart navigation, and checkout entry. |
-| `src/pages/CheckoutPage.ts` | Encapsulates shipping entry, order summary validation, purchase, and confirmation. |
+| `src/pages/AuthPage.ts` | Encapsulates AutomationExercise login, logout, account deletion, and authentication form assertions. |
+| `src/pages/ProductsPage.ts` | Opens AutomationExercise products, adds products to the cart, and opens the cart. |
+| `src/pages/CartPage.ts` | Verifies cart line details and the guest checkout registration/login prompt. |
+| `src/pages/CheckoutPage.ts` | Verifies delivery/invoice addresses and performs payment/order confirmation. |
 | `src/pages/IframeSandboxPage.ts` | Encapsulates single and nested iframe interactions. |
 | `src/pages/WindowsDemoPage.ts` | Encapsulates popup-tab behavior. |
 | `src/pages/PracticeFormsPage.ts` | Encapsulates practice-site form controls, date ranges, required validation, and length limits. |

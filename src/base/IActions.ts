@@ -17,7 +17,7 @@ export interface ChildTextExpectation {
  * Driver-neutral UI operations implemented by each automation tool's base page.
  * Selectors are strings so callers don't depend on a driver's locator type.
  */
-export interface BasePageActions {
+export interface IActions {
   goto(url: string): Promise<void>;
   getPageTitle(): Promise<string>;
   getPageUrl(): Promise<string>;

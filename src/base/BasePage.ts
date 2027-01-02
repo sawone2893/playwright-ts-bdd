@@ -3,14 +3,9 @@ import { UiAssertions } from '../assertions/UiAssertions';
 import { config } from '../support/config';
 import { navigateWithTransientRetry } from '../support/navigation-retry';
 import type { PageHolder } from '../support/page-holder';
-import type {
-  BaseActionOptions,
-  BasePageActions,
-  ChildTextExpectation,
-  FileUpload,
-} from './BasePageActions';
+import type { BaseActionOptions, ChildTextExpectation, FileUpload, IActions } from './IActions';
 
-export type { BaseActionOptions, ChildTextExpectation, FileUpload } from './BasePageActions';
+export type { BaseActionOptions, ChildTextExpectation, FileUpload } from './IActions';
 
 export interface ActionOptions extends BaseActionOptions {
   /**
@@ -23,7 +18,7 @@ export interface ActionOptions extends BaseActionOptions {
   timeout?: number;
 }
 
-export abstract class BasePage implements BasePageActions {
+export abstract class BasePage implements IActions {
   protected readonly holder: PageHolder;
 
   constructor(holder: PageHolder) {

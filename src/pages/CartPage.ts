@@ -25,16 +25,12 @@ export class CartPage extends BasePage {
 
   async verifyItems(items: CartItemExpectation[]): Promise<void> {
     for (const item of items) {
-      await this.expectChildTextsInTextMatchedContainer(
-        this.cartItemRow,
-        item.productName,
-        [
-          { selector: this.productDescription, expectedText: item.productName },
-          { selector: this.cartPrice, expectedText: item.price },
-          { selector: this.cartQuantity, expectedText: item.quantity },
-          { selector: this.cartTotal, expectedText: item.total },
-        ],
-      );
+      await this.expectChildTextsInTextMatchedContainer(this.cartItemRow, item.productName, [
+        { selector: this.productDescription, expectedText: item.productName },
+        { selector: this.cartPrice, expectedText: item.price },
+        { selector: this.cartQuantity, expectedText: item.quantity },
+        { selector: this.cartTotal, expectedText: item.total },
+      ]);
     }
   }
 
@@ -43,10 +39,7 @@ export class CartPage extends BasePage {
   }
 
   async verifyGuestCheckoutPrompt(): Promise<void> {
-    await this.expectToContainText(
-      this.body,
-      'Register / Login account to proceed on checkout.',
-    );
+    await this.expectToContainText(this.body, 'Register / Login account to proceed on checkout.');
     await this.expectToBeVisible(this.guestCheckoutLink);
   }
 

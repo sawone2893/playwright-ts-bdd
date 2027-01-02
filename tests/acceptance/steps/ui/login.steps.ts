@@ -126,10 +126,7 @@ Then('the logged-in account name should be displayed', async function (this: Cus
   await this.pageManager!.authPage.verifyLoggedInAs(account.name);
 });
 
-Then(
-  'the account deletion confirmation should be displayed',
-  async function (this: CustomWorld) {
-    await this.pageManager!.authPage.verifyAccountDeleted();
-    registeredAccounts.delete(this);
-  },
-);
+Then('the account deletion confirmation should be displayed', async function (this: CustomWorld) {
+  await this.pageManager!.authPage.verifyAccountDeleted();
+  registeredAccounts.delete(this);
+});

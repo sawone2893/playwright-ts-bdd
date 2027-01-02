@@ -94,10 +94,7 @@ export class FileHandlingPage extends BasePage {
     const filename = this.lastDownloadedFilename;
     assert.ok(filename, 'Expected a file download before verifying its filename.');
     assert.strictEqual(filename, expected.filename);
-    assert.match(
-      filename,
-      new RegExp(`${expected.extension.replace('.', '\\.')}$`, 'i'),
-    );
+    assert.match(filename, new RegExp(`${expected.extension.replace('.', '\\.')}$`, 'i'));
   }
 
   private async generateAndDownload(

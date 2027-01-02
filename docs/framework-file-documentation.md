@@ -50,6 +50,10 @@ Precedence is: optional `env/.env`, selected `env/.env.<ENV>`, then process envi
 | --- | --- |
 | `tests/acceptance/features/ui/login.feature` | Covers AutomationExercise registered-user login/logout/account deletion, invalid login, duplicate-email signup, and login/signup form visibility. |
 | `tests/acceptance/features/ui/checkout.feature` | Covers AutomationExercise cart totals, guest checkout gating, registered-user address review, payment, order confirmation, and account deletion. |
+| `tests/acceptance/features/ui/contact_and_test_cases.feature` | Covers contact-form submission and navigation to the published test-case page. |
+| `tests/acceptance/features/ui/products.feature` | Covers product listing/details, search, category and brand filters, and reviews. |
+| `tests/acceptance/features/ui/shopping_cart.feature` | Covers cart totals, custom quantity, removal, login persistence, subscriptions, and recommended items. |
+| `tests/acceptance/features/ui/home_page.feature` | Covers home-page subscription and both scroll-up behaviors. |
 | `tests/acceptance/features/api/user_api.feature` | Defines JSONPlaceholder user retrieval and creation behavior. |
 | `tests/acceptance/features/ui/iframe_demo.feature` | Defines single-iframe editing and nested-frame text verification. |
 | `tests/acceptance/features/ui/windows_demo.feature` | Defines popup-tab opening, switching, closing, and parent-tab return behavior. |
@@ -61,6 +65,10 @@ Precedence is: optional `env/.env`, selected `env/.env.<ENV>`, then process envi
 | File | Purpose |
 | --- | --- |
 | `tests/acceptance/steps/ui/login.steps.ts` | Maps login phrases to navigation, credential entry, and login assertions. |
+| `tests/acceptance/steps/ui/home_page.steps.ts` | Maps home-page subscription and scroll phrases to page-object actions. |
+| `tests/acceptance/steps/ui/contact_and_test_cases.steps.ts` | Maps Contact Us and test-case page phrases to page-object actions. |
+| `tests/acceptance/steps/ui/products.steps.ts` | Maps product discovery, category, brand, and review phrases to page objects. |
+| `tests/acceptance/steps/ui/shopping_cart.steps.ts` | Maps cart-specific phrases to page-object actions and assertions. |
 | `tests/acceptance/steps/ui/checkout.steps.ts` | Maps checkout phrases to cart, shipping, summary, and confirmation actions. |
 | `tests/acceptance/steps/api/user_api.steps.ts` | Maps API phrases to user-service calls and Zod/status assertions. |
 | `tests/acceptance/steps/ui/iframe_demo.steps.ts` | Maps iframe phrases to frame navigation and text actions. |
@@ -91,6 +99,8 @@ Page classes keep selector definitions in class-level fields and pass those fiel
 | `src/pageObjectFactory/PageManager.ts` | Lazily creates all page objects and supplies a shared active-page holder plus typed test data. |
 | `src/support/page-holder.ts` | Defines the mutable active-page reference used after tab/window changes. |
 | `src/pages/AuthPage.ts` | Encapsulates AutomationExercise login, logout, account deletion, and authentication form assertions. |
+| `src/pages/HomePage.ts` | Encapsulates AutomationExercise home, test-case, recommendation, subscription, and scroll operations. |
+| `src/pages/ContactUsPage.ts` | Encapsulates Contact Us form validation, attachment upload, submission confirmation, and return navigation. |
 | `src/pages/ProductsPage.ts` | Opens AutomationExercise products, adds products to the cart, and opens the cart. |
 | `src/pages/CartPage.ts` | Verifies cart line details and the guest checkout registration/login prompt. |
 | `src/pages/CheckoutPage.ts` | Verifies delivery/invoice addresses and performs payment/order confirmation. |

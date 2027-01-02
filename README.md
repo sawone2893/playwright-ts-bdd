@@ -211,6 +211,10 @@ These files contain application settings only; do not put the `ENV` selector in 
 | --- | --- | --- |
 | `tests/acceptance/features/ui/login.feature` | Login success, negative credential cases, and form visibility | `tests/acceptance/steps/ui/login.steps.ts` |
 | `tests/acceptance/features/ui/checkout.feature` | Multi-item purchase and checkout confirmation | `tests/acceptance/steps/ui/checkout.steps.ts` |
+| `tests/acceptance/features/ui/contact_and_test_cases.feature` | Contact form and published test-cases page | `tests/acceptance/steps/ui/contact_and_test_cases.steps.ts` |
+| `tests/acceptance/features/ui/products.feature` | Product details, search, categories, brands, and reviews | `tests/acceptance/steps/ui/products.steps.ts` |
+| `tests/acceptance/features/ui/shopping_cart.feature` | Cart contents, quantity, removal, persistence, subscriptions, and recommendations | `tests/acceptance/steps/ui/shopping_cart.steps.ts` |
+| `tests/acceptance/features/ui/home_page.feature` | Home subscription and scroll behavior | `tests/acceptance/steps/ui/home_page.steps.ts` |
 | `tests/acceptance/features/api/user_api.feature` | User lookup and user creation | `tests/acceptance/steps/api/user_api.steps.ts` |
 | `tests/acceptance/features/ui/iframe_demo.feature` | Single and nested iframe behavior | `tests/acceptance/steps/ui/iframe_demo.steps.ts` |
 | `tests/acceptance/features/ui/windows_demo.feature` | Parent and popup tab handling | `tests/acceptance/steps/ui/windows_demo.steps.ts` |
@@ -239,6 +243,8 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/base/BasePage.ts` | Shared Playwright navigation, frame/window, action, wait, and assertion operations |
 | `src/pageObjectFactory/PageManager.ts` | Lazy access to the page objects |
 | `src/pages/AuthPage.ts` | AutomationExercise login, logout, and account actions |
+| `src/pages/HomePage.ts` | AutomationExercise home, test cases, recommendations, subscription, and scroll actions |
+| `src/pages/ContactUsPage.ts` | Contact form interaction, attachment upload, confirmation, and return navigation |
 | `src/pages/ProductsPage.ts` | Browse products, add products to cart, and open the cart |
 | `src/pages/CartPage.ts` | Cart line-item assertions and guest checkout prompt |
 | `src/pages/CheckoutPage.ts` | Address review, payment, and order confirmation |
@@ -253,6 +259,10 @@ These files contain application settings only; do not put the `ENV` selector in 
 | `src/api/models/user.model.ts` | User request and response TypeScript interfaces |
 | `src/api/services/UserService.ts` | User API endpoints |
 | `tests/acceptance/steps/ui/login.steps.ts` | Login Gherkin step bindings |
+| `tests/acceptance/steps/ui/home_page.steps.ts` | Home-page subscription and scroll step bindings |
+| `tests/acceptance/steps/ui/contact_and_test_cases.steps.ts` | Contact form and test-cases page step bindings |
+| `tests/acceptance/steps/ui/products.steps.ts` | Product discovery, category, brand, and review step bindings |
+| `tests/acceptance/steps/ui/shopping_cart.steps.ts` | Cart-specific step bindings |
 | `tests/acceptance/steps/ui/checkout.steps.ts` | Checkout Gherkin step bindings |
 | `tests/acceptance/steps/api/user_api.steps.ts` | API Gherkin step bindings |
 | `tests/acceptance/steps/ui/iframe_demo.steps.ts` | Iframe Gherkin step bindings |
